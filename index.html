@@ -1,0 +1,5404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Communications Bill of Items</title>
+  <style>
+    :root{
+      --bg:#f9f9fb;
+      --ink:#000000;
+      --muted:#4a4a55;
+      --panel:#ffffff;
+      --paper:#f0f0f4;
+      --line:#000000;
+      --yellow:#ffd567;
+      --green:#00d084;
+      --blue:#0060df;
+      --pink:#ff4f8b;
+      --orange:#ff7139;
+      --lav:#b833e1;
+      --shadow:10px 10px 0 #000;
+      --soft-shadow:6px 6px 0 #000;
+      --radius:18px;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;color:var(--ink);
+      background:
+        radial-gradient(circle at 14% 18%,rgba(255,213,103,.8) 0 10%,transparent 11%),
+        radial-gradient(circle at 88% 8%,rgba(0,208,132,.55) 0 9%,transparent 10%),
+        linear-gradient(135deg,#ffffff 0%,#f5f5f7 48%,#eeeeff 100%);
+      overflow:hidden;
+    }
+    .page{height:100vh;padding:28px;display:flex;flex-direction:column;gap:22px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:0 0 auto;border:2px solid #000;background:#fff;padding:14px 16px;box-shadow:var(--soft-shadow)}
+    .brand{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:-.045em;font-size:24px;text-transform:none}
+    .brand-mark{width:48px;height:42px;border-radius:0;background:#000;display:grid;place-items:center;color:white;font-size:15px;box-shadow:none;transform:skew(-8deg);letter-spacing:-.08em}
+    .meta{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:13px;white-space:nowrap;font-weight:800;flex-wrap:wrap}
+    .pill{border:2px solid #000;background:var(--yellow);border-radius:0;padding:9px 13px;box-shadow:3px 3px 0 #000;backdrop-filter:none}
+    .workspace{display:grid;grid-template-columns:minmax(520px,1fr) minmax(420px,500px);gap:26px;align-items:stretch;flex:1;min-height:0}
+    .stage{border:2px solid #000;background:#fff;border-radius:0;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+    .stage:before{content:"";position:absolute;right:-80px;bottom:-100px;width:300px;height:300px;background:var(--green);border:2px solid #000;transform:rotate(12deg);filter:none;border-radius:0;opacity:.8}
+    .stage-copy{position:relative;z-index:1;max-width:720px;flex:0 0 auto}
+    .eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;background:var(--green);display:inline-block;padding:6px 8px;border:2px solid #000;box-shadow:3px 3px 0 #000}
+    h1{margin:0;font-size:clamp(38px,4.8vw,72px);line-height:.9;letter-spacing:-.075em;max-width:760px;font-weight:950}
+    .stage-copy p{margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.45;max-width:680px;font-weight:600}
+    .bill-shell{position:relative;z-index:2;margin-top:22px;background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--soft-shadow);display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+    .bill-head{background:#000;color:#fff;border-radius:0;padding:22px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:2px solid #000}
+    .bill-head .label{font-size:12px;color:#ffd567;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin-bottom:5px}
+    .bill-head strong{font-size:34px;line-height:1;letter-spacing:-.05em;display:block;font-weight:950}
+    .bill-count{font-size:13px;color:#fff;font-weight:900;white-space:nowrap;background:#0060df;padding:8px 10px;border:2px solid #fff}
+    .bill-actions{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff}
+    .helper{font-size:13px;color:var(--muted);font-weight:800}
+    .confirm,.reset{border:2px solid #000;background:#fff;border-radius:0;padding:11px 15px;cursor:pointer;font-weight:950;box-shadow:3px 3px 0 #000}
+    .confirm{background:var(--blue);color:white;border-color:#000}
+    .confirm:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
+    .reset:hover,.confirm:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 #000}
+    .bill-grid{padding:16px 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:auto;flex:1;align-content:start;background:#f9f9fb}
+    .drop-empty{grid-column:1/-1;min-height:180px;border:2px dashed #000;border-radius:0;background:#fff;display:grid;place-items:center;color:#000;font-size:15px;font-weight:950;text-align:center;padding:18px;transition:.18s ease;box-shadow:4px 4px 0 #000}
+    .bill-grid.over .drop-empty,.drop-empty.over{background:var(--yellow);border-color:#000;transform:scale(1.006)}
+    .placed-card{min-height:142px;border:2px solid #000;background:white;border-radius:0;display:grid;grid-template-columns:52px 1fr 30px;gap:10px;align-items:start;padding:14px;text-align:left;box-shadow:4px 4px 0 #000}
+    .icon{width:52px;height:52px;border-radius:0;display:grid;place-items:center;font-size:16px;background:var(--green);border:2px solid #000;color:#000;font-weight:950;letter-spacing:-.08em}
+    .placed-card h3{font-size:16px;margin:0 0 5px;letter-spacing:-.04em;font-weight:950}
+    .placed-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.32;font-weight:700}
+    .remove{width:30px;height:30px;border:2px solid #000;border-radius:0;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:#000;font-weight:950}
+    .remove:hover{background:#000;color:white}
+    .bill-shell.locked .remove{display:none}
+    .bill-shell.locked .bill-grid{opacity:.96}
+    .locked-banner{display:none;margin-left:auto;font-size:12px;font-weight:950;border:2px solid #000;border-radius:0;padding:8px 11px;color:#000;background:var(--green);box-shadow:3px 3px 0 #fff}
+    .bill-shell.locked .locked-banner{display:inline-flex}
+    .library{background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:hidden;min-height:0}
+    .library-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+    .library h2{font-size:34px;letter-spacing:-.07em;margin:0;font-weight:950}
+    .library small{color:var(--muted);line-height:1.35;display:block;margin-top:4px;font-weight:700}
+    .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .search{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:12px 13px;font-weight:850;outline:none;box-shadow:3px 3px 0 #000}
+    .search:focus{box-shadow:0 0 0 4px var(--yellow),3px 3px 0 #000}
+    .cards{display:flex;flex-direction:column;gap:14px;overflow:auto;padding:2px 8px 8px 2px;min-height:0}
+    .card{border:2px solid #000;background:white;border-radius:0;padding:16px;cursor:grab;display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:start;box-shadow:4px 4px 0 #000;transition:.18s ease;user-select:none}
+    .card:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 #000}
+    .card.dragging{opacity:.45;cursor:grabbing}
+    .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.04em;font-weight:950}
+    .card p{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 10px;font-weight:650}
+    .dept{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:950;margin-bottom:5px}
+    .selected-area{font-size:12px;font-weight:950;line-height:1.25;margin:0 0 8px;color:#000;background:var(--yellow);border:2px solid #000;display:inline-block;padding:5px 7px;box-shadow:2px 2px 0 #000}
+    .field{margin-top:10px}
+    .field label{display:block;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.12em;font-weight:950;margin:0 0 6px;color:#000}
+    .area-select,.place-select{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:10px 11px;font-weight:850;color:#000;outline:none}
+    .area-select:focus,.place-select:focus{border-color:#000;box-shadow:0 0 0 4px var(--yellow)}
+    .place-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:7px;border:2px solid #000;background:var(--yellow);padding:4px 7px;font-size:11px;font-weight:950;line-height:1.15;box-shadow:2px 2px 0 #000}
+    .summary-panel{display:none;border-top:2px solid #000;background:#fff;padding:16px 18px}
+    .bill-shell.locked .summary-panel{display:block}
+    .summary-panel h3{font-size:18px;letter-spacing:-.04em;margin:0 0 10px;font-weight:950}
+    .summary-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+    .summary-list li{font-size:12px;line-height:1.35;font-weight:800;border:2px solid #000;padding:8px;background:#f9f9fb}
+    .summary-meta{margin-top:12px;font-size:12px;font-weight:900;color:#000}
+    .card[data-color="blue"] .icon,.placed-card[data-color="blue"] .icon{background:var(--blue);color:white}
+    .card[data-color="pink"] .icon,.placed-card[data-color="pink"] .icon{background:var(--pink);color:#000}
+    .card[data-color="orange"] .icon,.placed-card[data-color="orange"] .icon{background:var(--orange);color:#000}
+    .card[data-color="green"] .icon,.placed-card[data-color="green"] .icon{background:var(--green);color:#000}
+    .card[data-color="lav"] .icon,.placed-card[data-color="lav"] .icon{background:var(--lav);color:white}
+    .ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92;transform:translate(-50%,-50%) scale(.98);width:330px}
+    .card.is-hidden{display:none}
+    .no-results{display:none;border:2px dashed #000;padding:16px;font-weight:950;background:#fff;box-shadow:4px 4px 0 #000;text-align:center}
+    .no-results.show{display:block}
+    @media(max-width:980px){body{overflow:auto}.page{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr}.library{order:2;max-height:70vh}.stage{min-height:680px}.bill-grid{grid-template-columns:1fr}}
+    @media(max-width:520px){.page{padding:14px}.topbar{align-items:flex-start;flex-direction:column}.stage,.library{padding:16px}.meta{white-space:normal;flex-wrap:wrap}.bill-head{align-items:flex-start;flex-direction:column}.bill-grid{padding:14px}.workspace{gap:16px}.summary-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">CBI</div><span>Communications Bill of Items</span></div>
+      <div class="meta"><span class="pill">40 inventory areas</span><span class="pill">Select area + place</span><span class="pill">Drag from right to left</span></div>
+    </header>
+    <section class="workspace" aria-label="Interactive communications bill of items builder">
+      <div class="stage">
+        <div class="stage-copy"><div class="eyebrow">Bill of items canvas</div><h1>Build the communications rollout bill.</h1><p>Select an area inside each inventory card, then choose the exact place where the positioning can show up. Drag the configured card into the canvas to assemble a communications bill of items.</p></div>
+        <div class="bill-shell" id="billShell">
+          <div class="bill-head"><div><div class="label">Your bill</div><strong>Selected items</strong></div><div class="bill-count" id="billCount">0 items selected</div><div class="locked-banner">Bill locked</div></div>
+          <div class="bill-actions"><span class="helper">Drop configured cards anywhere inside the canvas.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm bill</button></div></div>
+          <div class="summary-panel" id="summaryPanel" aria-live="polite"><h3>Confirmed communications bill</h3><ul class="summary-list" id="summaryList"></ul><div class="summary-meta" id="summaryMeta"></div></div>
+          <div class="bill-grid" id="billGrid" aria-label="Drop zone"><div class="drop-empty" id="dropEmpty">Drop selected communication items here</div></div>
+        </div>
+      </div>
+      <aside class="library" aria-label="Communications bill inventory library"><div class="library-head"><div><h2>Inventory areas</h2><small>Forty rollout areas from the source inventory. Change the Area dropdown to refresh the available places.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search inventory areas, bill areas, or places" aria-label="Search inventory library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching inventory cards</div></aside>
+    </section>
+  </main>
+  <script>
+    const inventory = [
+  {
+    "id": "area-1",
+    "number": 1,
+    "title": "Core brand strategy and governance assets",
+    "description": "These are the master assets that ensure everyone describes the company consistently.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Brand positioning framework",
+        "places": [
+          "Positioning statement",
+          "brand promise",
+          "value proposition",
+          "brand idea",
+          "mission",
+          "vision",
+          "purpose",
+          "values",
+          "strategic narrative",
+          "brand pillars",
+          "proof points",
+          "reasons to believe"
+        ],
+        "placesText": "Positioning statement, brand promise, value proposition, brand idea, mission, vision, purpose, values, strategic narrative, brand pillars, proof points, reasons to believe"
+      },
+      {
+        "area": "Messaging architecture",
+        "places": [
+          "Corporate boilerplate",
+          "short description",
+          "long description",
+          "elevator pitch",
+          "audience-specific messages",
+          "product/service message hierarchy",
+          "segment messaging",
+          "regional messaging"
+        ],
+        "placesText": "Corporate boilerplate, short description, long description, elevator pitch, audience-specific messages, product/service message hierarchy, segment messaging, regional messaging"
+      },
+      {
+        "area": "Tone of voice",
+        "places": [
+          "Voice principles",
+          "writing guidelines",
+          "approved phrases",
+          "banned phrases",
+          "terminology guidance",
+          "grammar and style guide"
+        ],
+        "placesText": "Voice principles, writing guidelines, approved phrases, banned phrases, terminology guidance, grammar and style guide"
+      },
+      {
+        "area": "Brand guidelines",
+        "places": [
+          "Brand book",
+          "messaging guide",
+          "verbal identity guide",
+          "visual identity guide",
+          "usage examples",
+          "campaign guidance",
+          "brand governance policy"
+        ],
+        "placesText": "Brand book, messaging guide, verbal identity guide, visual identity guide, usage examples, campaign guidance, brand governance policy"
+      },
+      {
+        "area": "Leadership narrative",
+        "places": [
+          "CEO narrative",
+          "executive talking points",
+          "board narrative",
+          "investor narrative",
+          "employee narrative",
+          "customer narrative",
+          "partner narrative"
+        ],
+        "placesText": "CEO narrative, executive talking points, board narrative, investor narrative, employee narrative, customer narrative, partner narrative"
+      },
+      {
+        "area": "Brand training",
+        "places": [
+          "Brand onboarding modules",
+          "manager toolkits",
+          "comms playbooks",
+          "presentation decks",
+          "agency briefing packs"
+        ],
+        "placesText": "Brand onboarding modules, manager toolkits, comms playbooks, presentation decks, agency briefing packs"
+      },
+      {
+        "area": "Approval processes",
+        "places": [
+          "Brand review workflow",
+          "comms sign-off process",
+          "legal/compliance review templates",
+          "agency briefing requirements"
+        ],
+        "placesText": "Brand review workflow, comms sign-off process, legal/compliance review templates, agency briefing requirements"
+      },
+      {
+        "area": "Brand asset libraries",
+        "places": [
+          "Digital asset management platform",
+          "image library",
+          "icon library",
+          "video library",
+          "approved templates",
+          "boilerplates",
+          "case study library"
+        ],
+        "placesText": "Digital asset management platform, image library, icon library, video library, approved templates, boilerplates, case study library"
+      }
+    ]
+  },
+  {
+    "id": "area-2",
+    "number": 2,
+    "title": "Internal launch and employee communications",
+    "description": "This is where the positioning is introduced, explained, and embedded internally.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Internal launch moment",
+        "places": [
+          "Company-wide announcement",
+          "CEO email",
+          "town hall",
+          "all-hands meeting",
+          "launch video",
+          "internal webcast",
+          "launch microsite",
+          "launch event signage"
+        ],
+        "placesText": "Company-wide announcement, CEO email, town hall, all-hands meeting, launch video, internal webcast, launch microsite, launch event signage"
+      },
+      {
+        "area": "Leadership cascade",
+        "places": [
+          "Executive briefing pack",
+          "manager cascade deck",
+          "team meeting scripts",
+          "Q&A packs",
+          "leader talking points",
+          "board update"
+        ],
+        "placesText": "Executive briefing pack, manager cascade deck, team meeting scripts, Q&A packs, leader talking points, board update"
+      },
+      {
+        "area": "Internal newsletters",
+        "places": [
+          "Company newsletters",
+          "leadership updates",
+          "regional newsletters",
+          "functional newsletters",
+          "HR newsletters"
+        ],
+        "placesText": "Company newsletters, leadership updates, regional newsletters, functional newsletters, HR newsletters"
+      },
+      {
+        "area": "Intranet",
+        "places": [
+          "Homepage banners",
+          "CEO message",
+          "strategy pages",
+          "brand hub",
+          "FAQs",
+          "downloadable assets",
+          "news articles",
+          "values pages"
+        ],
+        "placesText": "Homepage banners, CEO message, strategy pages, brand hub, FAQs, downloadable assets, news articles, values pages"
+      },
+      {
+        "area": "Collaboration platforms",
+        "places": [
+          "Microsoft Teams channels",
+          "Slack channels",
+          "Yammer/Viva Engage posts",
+          "Workplace posts",
+          "pinned updates",
+          "channel descriptions"
+        ],
+        "placesText": "Microsoft Teams channels, Slack channels, Yammer/Viva Engage posts, Workplace posts, pinned updates, channel descriptions"
+      },
+      {
+        "area": "Email",
+        "places": [
+          "Email signatures",
+          "email banners",
+          "executive email templates",
+          "internal announcement templates",
+          "distribution list intros"
+        ],
+        "placesText": "Email signatures, email banners, executive email templates, internal announcement templates, distribution list intros"
+      },
+      {
+        "area": "Internal video",
+        "places": [
+          "CEO video",
+          "explainer videos",
+          "culture videos",
+          "employee stories",
+          "office screen loops",
+          "animated brand story"
+        ],
+        "placesText": "CEO video, explainer videos, culture videos, employee stories, office screen loops, animated brand story"
+      },
+      {
+        "area": "Internal editorial",
+        "places": [
+          "Articles",
+          "blogs",
+          "interviews",
+          "employee spotlights",
+          "case studies",
+          "internal podcasts"
+        ],
+        "placesText": "Articles, blogs, interviews, employee spotlights, case studies, internal podcasts"
+      },
+      {
+        "area": "Internal campaigns",
+        "places": [
+          "Posters",
+          "desk drops",
+          "digital screens",
+          "launch countdowns",
+          "surveys",
+          "quizzes",
+          "competitions"
+        ],
+        "placesText": "Posters, desk drops, digital screens, launch countdowns, surveys, quizzes, competitions"
+      },
+      {
+        "area": "Employee Q&A",
+        "places": [
+          "FAQ documents",
+          "live Q&A sessions",
+          "manager FAQs",
+          "employee listening sessions"
+        ],
+        "placesText": "FAQ documents, live Q&A sessions, manager FAQs, employee listening sessions"
+      },
+      {
+        "area": "Internal social advocacy",
+        "places": [
+          "Employee advocacy guidance",
+          "LinkedIn sharing copy",
+          "social media do’s and don’ts"
+        ],
+        "placesText": "Employee advocacy guidance, LinkedIn sharing copy, social media do’s and don’ts"
+      },
+      {
+        "area": "Change management",
+        "places": [
+          "Change narrative",
+          "adoption plan",
+          "stakeholder map",
+          "employee sentiment surveys",
+          "feedback channels"
+        ],
+        "placesText": "Change narrative, adoption plan, stakeholder map, employee sentiment surveys, feedback channels"
+      }
+    ]
+  },
+  {
+    "id": "area-3",
+    "number": 3,
+    "title": "Internal merchandise and employee-facing physical items",
+    "description": "These are visible everyday reminders of the brand positioning.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Employee merchandise",
+        "places": [
+          "T-shirts",
+          "hoodies",
+          "jackets",
+          "caps",
+          "bags",
+          "notebooks",
+          "pens",
+          "mugs",
+          "water bottles",
+          "laptop sleeves",
+          "stickers",
+          "pins"
+        ],
+        "placesText": "T-shirts, hoodies, jackets, caps, bags, notebooks, pens, mugs, water bottles, laptop sleeves, stickers, pins"
+      },
+      {
+        "area": "Welcome packs",
+        "places": [
+          "New joiner packs",
+          "graduate packs",
+          "intern packs",
+          "contractor onboarding packs"
+        ],
+        "placesText": "New joiner packs, graduate packs, intern packs, contractor onboarding packs"
+      },
+      {
+        "area": "Leadership gifts",
+        "places": [
+          "Executive gifts",
+          "client-facing employee gifts",
+          "recognition gifts"
+        ],
+        "placesText": "Executive gifts, client-facing employee gifts, recognition gifts"
+      },
+      {
+        "area": "Recognition items",
+        "places": [
+          "Awards",
+          "certificates",
+          "trophies",
+          "badges",
+          "plaques",
+          "values-based recognition items"
+        ],
+        "placesText": "Awards, certificates, trophies, badges, plaques, values-based recognition items"
+      },
+      {
+        "area": "Office supplies",
+        "places": [
+          "Notebooks",
+          "stationery",
+          "lanyards",
+          "ID holders",
+          "folders",
+          "binders",
+          "envelopes"
+        ],
+        "placesText": "Notebooks, stationery, lanyards, ID holders, folders, binders, envelopes"
+      },
+      {
+        "area": "Event merchandise",
+        "places": [
+          "Away day merch",
+          "conference packs",
+          "sales kickoff materials",
+          "team offsite kits"
+        ],
+        "placesText": "Away day merch, conference packs, sales kickoff materials, team offsite kits"
+      },
+      {
+        "area": "Digital merchandise",
+        "places": [
+          "Branded virtual backgrounds",
+          "wallpapers",
+          "screensavers",
+          "avatars",
+          "Teams/Zoom backgrounds"
+        ],
+        "placesText": "Branded virtual backgrounds, wallpapers, screensavers, avatars, Teams/Zoom backgrounds"
+      },
+      {
+        "area": "Sustainability-sensitive items",
+        "places": [
+          "Reusable cups",
+          "tote bags",
+          "recycled stationery",
+          "eco-friendly event items",
+          "responsible sourcing statements"
+        ],
+        "placesText": "Reusable cups, tote bags, recycled stationery, eco-friendly event items, responsible sourcing statements"
+      }
+    ]
+  },
+  {
+    "id": "area-4",
+    "number": 4,
+    "title": "Offices, workplaces, and facilities",
+    "description": "The positioning should be visible in physical spaces, but not merely as decoration. It should reinforce culture, ambition, and behavior.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Reception areas",
+        "places": [
+          "Welcome screens",
+          "lobby signage",
+          "wall graphics",
+          "visitor badges",
+          "reception scripts",
+          "guest Wi-Fi splash pages"
+        ],
+        "placesText": "Welcome screens, lobby signage, wall graphics, visitor badges, reception scripts, guest Wi-Fi splash pages"
+      },
+      {
+        "area": "Office branding",
+        "places": [
+          "Wall graphics",
+          "values displays",
+          "meeting room signage",
+          "collaboration areas",
+          "breakout spaces"
+        ],
+        "placesText": "Wall graphics, values displays, meeting room signage, collaboration areas, breakout spaces"
+      },
+      {
+        "area": "Digital screens",
+        "places": [
+          "Office screen loops",
+          "dashboards",
+          "brand launch videos",
+          "employee stories",
+          "campaign messages"
+        ],
+        "placesText": "Office screen loops, dashboards, brand launch videos, employee stories, campaign messages"
+      },
+      {
+        "area": "Meeting rooms",
+        "places": [
+          "Room names",
+          "room screens",
+          "presentation holding slides",
+          "table materials"
+        ],
+        "placesText": "Room names, room screens, presentation holding slides, table materials"
+      },
+      {
+        "area": "Wayfinding",
+        "places": [
+          "Directional signage",
+          "floor directories",
+          "elevator screens",
+          "campus maps"
+        ],
+        "placesText": "Directional signage, floor directories, elevator screens, campus maps"
+      },
+      {
+        "area": "Security and access",
+        "places": [
+          "Visitor passes",
+          "employee badges",
+          "contractor badges",
+          "access system emails"
+        ],
+        "placesText": "Visitor passes, employee badges, contractor badges, access system emails"
+      },
+      {
+        "area": "Cafeterias and shared spaces",
+        "places": [
+          "Menus",
+          "table talkers",
+          "posters",
+          "digital displays",
+          "vending areas"
+        ],
+        "placesText": "Menus, table talkers, posters, digital displays, vending areas"
+      },
+      {
+        "area": "Workplace experience",
+        "places": [
+          "Welcome desks",
+          "concierge scripts",
+          "office tours",
+          "employee experience guides"
+        ],
+        "placesText": "Welcome desks, concierge scripts, office tours, employee experience guides"
+      },
+      {
+        "area": "Health and safety",
+        "places": [
+          "Safety posters",
+          "emergency procedure documents",
+          "workplace notices",
+          "compliance signage"
+        ],
+        "placesText": "Safety posters, emergency procedure documents, workplace notices, compliance signage"
+      },
+      {
+        "area": "Hybrid work",
+        "places": [
+          "Remote-work guides",
+          "home-working packs",
+          "virtual backgrounds",
+          "digital collaboration norms"
+        ],
+        "placesText": "Remote-work guides, home-working packs, virtual backgrounds, digital collaboration norms"
+      },
+      {
+        "area": "Real estate",
+        "places": [
+          "Office opening announcements",
+          "relocation comms",
+          "lease brochures",
+          "landlord/tenant-facing material"
+        ],
+        "placesText": "Office opening announcements, relocation comms, lease brochures, landlord/tenant-facing material"
+      }
+    ]
+  },
+  {
+    "id": "area-5",
+    "number": 5,
+    "title": "Employee lifecycle and HR touchpoints",
+    "description": "Brand positioning should influence how the company attracts, hires, develops, rewards, and exits employees.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Employer brand",
+        "places": [
+          "Employee value proposition",
+          "careers site",
+          "recruitment campaigns",
+          "employer brand videos",
+          "Glassdoor responses"
+        ],
+        "placesText": "Employee value proposition, careers site, recruitment campaigns, employer brand videos, Glassdoor responses"
+      },
+      {
+        "area": "Job advertising",
+        "places": [
+          "Job descriptions",
+          "job ads",
+          "LinkedIn jobs",
+          "agency briefs",
+          "graduate recruitment listings"
+        ],
+        "placesText": "Job descriptions, job ads, LinkedIn jobs, agency briefs, graduate recruitment listings"
+      },
+      {
+        "area": "Candidate experience",
+        "places": [
+          "Interview packs",
+          "candidate emails",
+          "assessment centre materials",
+          "offer letters",
+          "rejection emails"
+        ],
+        "placesText": "Interview packs, candidate emails, assessment centre materials, offer letters, rejection emails"
+      },
+      {
+        "area": "Recruitment events",
+        "places": [
+          "Campus events",
+          "graduate fairs",
+          "careers stands",
+          "recruiter scripts",
+          "event brochures"
+        ],
+        "placesText": "Campus events, graduate fairs, careers stands, recruiter scripts, event brochures"
+      },
+      {
+        "area": "Onboarding",
+        "places": [
+          "New joiner induction",
+          "welcome decks",
+          "onboarding emails",
+          "buddy guides",
+          "first-day materials"
+        ],
+        "placesText": "New joiner induction, welcome decks, onboarding emails, buddy guides, first-day materials"
+      },
+      {
+        "area": "HR policies",
+        "places": [
+          "Employee handbook",
+          "policy templates",
+          "code of conduct",
+          "flexible working guidance"
+        ],
+        "placesText": "Employee handbook, policy templates, code of conduct, flexible working guidance"
+      },
+      {
+        "area": "Learning and development",
+        "places": [
+          "Training materials",
+          "leadership development programmes",
+          "e-learning modules",
+          "capability frameworks"
+        ],
+        "placesText": "Training materials, leadership development programmes, e-learning modules, capability frameworks"
+      },
+      {
+        "area": "Performance management",
+        "places": [
+          "Goal-setting guidance",
+          "appraisal templates",
+          "competency frameworks",
+          "leadership behaviors"
+        ],
+        "placesText": "Goal-setting guidance, appraisal templates, competency frameworks, leadership behaviors"
+      },
+      {
+        "area": "Values and culture",
+        "places": [
+          "Values workshops",
+          "behavior frameworks",
+          "recognition programmes",
+          "internal storytelling"
+        ],
+        "placesText": "Values workshops, behavior frameworks, recognition programmes, internal storytelling"
+      },
+      {
+        "area": "Reward and benefits",
+        "places": [
+          "Benefits portal",
+          "reward statements",
+          "bonus letters",
+          "pension materials",
+          "wellbeing comms"
+        ],
+        "placesText": "Benefits portal, reward statements, bonus letters, pension materials, wellbeing comms"
+      },
+      {
+        "area": "Employee listening",
+        "places": [
+          "Engagement surveys",
+          "pulse surveys",
+          "culture diagnostics",
+          "feedback campaigns"
+        ],
+        "placesText": "Engagement surveys, pulse surveys, culture diagnostics, feedback campaigns"
+      },
+      {
+        "area": "DEI and belonging",
+        "places": [
+          "DEI strategy",
+          "inclusion materials",
+          "employee resource group comms",
+          "accessibility commitments"
+        ],
+        "placesText": "DEI strategy, inclusion materials, employee resource group comms, accessibility commitments"
+      },
+      {
+        "area": "Wellbeing",
+        "places": [
+          "Wellbeing campaigns",
+          "mental health resources",
+          "employee assistance programme materials"
+        ],
+        "placesText": "Wellbeing campaigns, mental health resources, employee assistance programme materials"
+      },
+      {
+        "area": "Alumni",
+        "places": [
+          "Alumni newsletters",
+          "alumni events",
+          "exit communications",
+          "boomerang employee campaigns"
+        ],
+        "placesText": "Alumni newsletters, alumni events, exit communications, boomerang employee campaigns"
+      },
+      {
+        "area": "Offboarding",
+        "places": [
+          "Exit interview forms",
+          "leaver emails",
+          "knowledge transfer templates",
+          "alumni invitations"
+        ],
+        "placesText": "Exit interview forms, leaver emails, knowledge transfer templates, alumni invitations"
+      }
+    ]
+  },
+  {
+    "id": "area-6",
+    "number": 6,
+    "title": "Leadership, management, and culture moments",
+    "description": "These are high-leverage internal moments where the positioning can be made real.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Board meetings",
+        "places": [
+          "Board decks",
+          "CEO reports",
+          "strategy updates",
+          "board briefing notes"
+        ],
+        "placesText": "Board decks, CEO reports, strategy updates, board briefing notes"
+      },
+      {
+        "area": "Executive committee",
+        "places": [
+          "ExCo decks",
+          "leadership scorecards",
+          "transformation updates"
+        ],
+        "placesText": "ExCo decks, leadership scorecards, transformation updates"
+      },
+      {
+        "area": "Senior leadership events",
+        "places": [
+          "Leadership conferences",
+          "annual leadership summits",
+          "executive retreats"
+        ],
+        "placesText": "Leadership conferences, annual leadership summits, executive retreats"
+      },
+      {
+        "area": "Manager forums",
+        "places": [
+          "Manager briefings",
+          "cascade packs",
+          "talking points",
+          "team workshop kits"
+        ],
+        "placesText": "Manager briefings, cascade packs, talking points, team workshop kits"
+      },
+      {
+        "area": "Town halls",
+        "places": [
+          "CEO presentations",
+          "live Q&A",
+          "audience questions",
+          "screen graphics",
+          "event follow-up"
+        ],
+        "placesText": "CEO presentations, live Q&A, audience questions, screen graphics, event follow-up"
+      },
+      {
+        "area": "Away days",
+        "places": [
+          "Agendas",
+          "workbooks",
+          "breakout exercises",
+          "signage",
+          "facilitator guides",
+          "follow-up actions"
+        ],
+        "placesText": "Agendas, workbooks, breakout exercises, signage, facilitator guides, follow-up actions"
+      },
+      {
+        "area": "Sales kickoffs",
+        "places": [
+          "Sales narrative",
+          "pitch training",
+          "enablement decks",
+          "event branding",
+          "awards"
+        ],
+        "placesText": "Sales narrative, pitch training, enablement decks, event branding, awards"
+      },
+      {
+        "area": "Strategy days",
+        "places": [
+          "Strategic narrative",
+          "market context",
+          "growth priorities",
+          "transformation story"
+        ],
+        "placesText": "Strategic narrative, market context, growth priorities, transformation story"
+      },
+      {
+        "area": "Culture days",
+        "places": [
+          "Values activation",
+          "employee storytelling",
+          "recognition moments",
+          "behavior workshops"
+        ],
+        "placesText": "Values activation, employee storytelling, recognition moments, behavior workshops"
+      },
+      {
+        "area": "Innovation days",
+        "places": [
+          "Challenge statements",
+          "judging criteria",
+          "hackathon briefs",
+          "prototype presentations"
+        ],
+        "placesText": "Challenge statements, judging criteria, hackathon briefs, prototype presentations"
+      },
+      {
+        "area": "Recognition events",
+        "places": [
+          "Award categories",
+          "nomination criteria",
+          "event scripts",
+          "winner stories"
+        ],
+        "placesText": "Award categories, nomination criteria, event scripts, winner stories"
+      },
+      {
+        "area": "Change programmes",
+        "places": [
+          "Transformation narrative",
+          "programme branding",
+          "change champion materials"
+        ],
+        "placesText": "Transformation narrative, programme branding, change champion materials"
+      }
+    ]
+  },
+  {
+    "id": "area-7",
+    "number": 7,
+    "title": "Internal systems, tools, and templates",
+    "description": "This is where consistency often breaks down because old templates and documents remain in use.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Presentation templates",
+        "places": [
+          "Corporate PowerPoint",
+          "board deck",
+          "sales deck",
+          "investor deck",
+          "internal update deck",
+          "webinar deck"
+        ],
+        "placesText": "Corporate PowerPoint, board deck, sales deck, investor deck, internal update deck, webinar deck"
+      },
+      {
+        "area": "Document templates",
+        "places": [
+          "Word templates",
+          "proposal templates",
+          "report templates",
+          "memo templates",
+          "policy templates"
+        ],
+        "placesText": "Word templates, proposal templates, report templates, memo templates, policy templates"
+      },
+      {
+        "area": "Spreadsheet templates",
+        "places": [
+          "Financial models",
+          "budget templates",
+          "planning tools",
+          "KPI dashboards"
+        ],
+        "placesText": "Financial models, budget templates, planning tools, KPI dashboards"
+      },
+      {
+        "area": "Email templates",
+        "places": [
+          "Outlook templates",
+          "CRM email templates",
+          "HR templates",
+          "customer service templates"
+        ],
+        "placesText": "Outlook templates, CRM email templates, HR templates, customer service templates"
+      },
+      {
+        "area": "Forms",
+        "places": [
+          "Internal request forms",
+          "approval forms",
+          "procurement forms",
+          "HR forms",
+          "IT forms"
+        ],
+        "placesText": "Internal request forms, approval forms, procurement forms, HR forms, IT forms"
+      },
+      {
+        "area": "Project documentation",
+        "places": [
+          "Project charters",
+          "status reports",
+          "RAID logs",
+          "business cases",
+          "steering committee packs"
+        ],
+        "placesText": "Project charters, status reports, RAID logs, business cases, steering committee packs"
+      },
+      {
+        "area": "Knowledge bases",
+        "places": [
+          "SharePoint",
+          "Confluence",
+          "Notion",
+          "internal wikis",
+          "FAQs",
+          "process libraries"
+        ],
+        "placesText": "SharePoint, Confluence, Notion, internal wikis, FAQs, process libraries"
+      },
+      {
+        "area": "CRM",
+        "places": [
+          "Salesforce/HubSpot fields",
+          "email templates",
+          "sales sequences",
+          "account planning templates"
+        ],
+        "placesText": "Salesforce/HubSpot fields, email templates, sales sequences, account planning templates"
+      },
+      {
+        "area": "ERP and finance systems",
+        "places": [
+          "Invoice templates",
+          "purchase orders",
+          "vendor forms",
+          "payment notices"
+        ],
+        "placesText": "Invoice templates, purchase orders, vendor forms, payment notices"
+      },
+      {
+        "area": "HRIS",
+        "places": [
+          "Workday/SuccessFactors/HiBob pages",
+          "employee profiles",
+          "onboarding journeys"
+        ],
+        "placesText": "Workday/SuccessFactors/HiBob pages, employee profiles, onboarding journeys"
+      },
+      {
+        "area": "IT service desk",
+        "places": [
+          "Service portal copy",
+          "ticket confirmation emails",
+          "knowledge articles"
+        ],
+        "placesText": "Service portal copy, ticket confirmation emails, knowledge articles"
+      },
+      {
+        "area": "Digital workplace",
+        "places": [
+          "Intranet navigation",
+          "document libraries",
+          "Teams templates",
+          "meeting etiquette guides"
+        ],
+        "placesText": "Intranet navigation, document libraries, Teams templates, meeting etiquette guides"
+      },
+      {
+        "area": "AI tools and prompts",
+        "places": [
+          "Approved brand prompts",
+          "AI writing guidance",
+          "tone-of-voice prompts",
+          "chatbot knowledge bases"
+        ],
+        "placesText": "Approved brand prompts, AI writing guidance, tone-of-voice prompts, chatbot knowledge bases"
+      },
+      {
+        "area": "Internal search",
+        "places": [
+          "Metadata",
+          "document descriptions",
+          "tagged brand assets"
+        ],
+        "placesText": "Metadata, document descriptions, tagged brand assets"
+      },
+      {
+        "area": "Template repositories",
+        "places": [
+          "DAM",
+          "SharePoint template libraries",
+          "Google Drive",
+          "agency portals"
+        ],
+        "placesText": "DAM, SharePoint template libraries, Google Drive, agency portals"
+      }
+    ]
+  },
+  {
+    "id": "area-8",
+    "number": 8,
+    "title": "Corporate website and owned digital channels",
+    "description": "The corporate website is usually the highest-priority external owned channel.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Homepage",
+        "places": [
+          "Hero message",
+          "headline",
+          "subhead",
+          "proof points",
+          "calls to action",
+          "visual system"
+        ],
+        "placesText": "Hero message, headline, subhead, proof points, calls to action, visual system"
+      },
+      {
+        "area": "About us",
+        "places": [
+          "Corporate story",
+          "purpose",
+          "mission",
+          "vision",
+          "values",
+          "history",
+          "leadership page"
+        ],
+        "placesText": "Corporate story, purpose, mission, vision, values, history, leadership page"
+      },
+      {
+        "area": "What we do",
+        "places": [
+          "Category narrative",
+          "service pages",
+          "product pages",
+          "industry pages",
+          "capability pages"
+        ],
+        "placesText": "Category narrative, service pages, product pages, industry pages, capability pages"
+      },
+      {
+        "area": "Customer pages",
+        "places": [
+          "Customer stories",
+          "testimonials",
+          "case studies",
+          "sector-specific messaging"
+        ],
+        "placesText": "Customer stories, testimonials, case studies, sector-specific messaging"
+      },
+      {
+        "area": "Careers site",
+        "places": [
+          "Employer brand",
+          "culture content",
+          "employee stories",
+          "benefits",
+          "job listings"
+        ],
+        "placesText": "Employer brand, culture content, employee stories, benefits, job listings"
+      },
+      {
+        "area": "Investor relations",
+        "places": [
+          "Investment case",
+          "annual report links",
+          "results pages",
+          "shareholder information"
+        ],
+        "placesText": "Investment case, annual report links, results pages, shareholder information"
+      },
+      {
+        "area": "Sustainability/ESG",
+        "places": [
+          "Sustainability strategy",
+          "ESG narrative",
+          "impact reporting",
+          "commitments"
+        ],
+        "placesText": "Sustainability strategy, ESG narrative, impact reporting, commitments"
+      },
+      {
+        "area": "Newsroom",
+        "places": [
+          "Press releases",
+          "media kit",
+          "boilerplate",
+          "executive bios",
+          "media contacts"
+        ],
+        "placesText": "Press releases, media kit, boilerplate, executive bios, media contacts"
+      },
+      {
+        "area": "Blog/insights",
+        "places": [
+          "Thought leadership",
+          "opinion articles",
+          "research reports",
+          "editorial themes"
+        ],
+        "placesText": "Thought leadership, opinion articles, research reports, editorial themes"
+      },
+      {
+        "area": "Contact pages",
+        "places": [
+          "Enquiry copy",
+          "location pages",
+          "support-routing language"
+        ],
+        "placesText": "Enquiry copy, location pages, support-routing language"
+      },
+      {
+        "area": "Landing pages",
+        "places": [
+          "Campaign pages",
+          "event pages",
+          "gated content pages",
+          "webinar registration pages"
+        ],
+        "placesText": "Campaign pages, event pages, gated content pages, webinar registration pages"
+      },
+      {
+        "area": "Downloadable assets",
+        "places": [
+          "PDFs",
+          "brochures",
+          "guides",
+          "white papers",
+          "reports",
+          "factsheets"
+        ],
+        "placesText": "PDFs, brochures, guides, white papers, reports, factsheets"
+      },
+      {
+        "area": "Navigation and IA",
+        "places": [
+          "Menu labels",
+          "category names",
+          "content taxonomy"
+        ],
+        "placesText": "Menu labels, category names, content taxonomy"
+      },
+      {
+        "area": "SEO",
+        "places": [
+          "Page titles",
+          "meta descriptions",
+          "schema",
+          "keyword strategy",
+          "search snippets"
+        ],
+        "placesText": "Page titles, meta descriptions, schema, keyword strategy, search snippets"
+      },
+      {
+        "area": "Website accessibility",
+        "places": [
+          "Alt text",
+          "accessible PDFs",
+          "transcript language",
+          "plain-English summaries"
+        ],
+        "placesText": "Alt text, accessible PDFs, transcript language, plain-English summaries"
+      },
+      {
+        "area": "Cookies/privacy banners",
+        "places": [
+          "Consent language",
+          "privacy notices",
+          "terms pages"
+        ],
+        "placesText": "Consent language, privacy notices, terms pages"
+      },
+      {
+        "area": "Chatbots",
+        "places": [
+          "Bot greeting",
+          "response style",
+          "escalation copy",
+          "knowledge base answers"
+        ],
+        "placesText": "Bot greeting, response style, escalation copy, knowledge base answers"
+      },
+      {
+        "area": "Error pages",
+        "places": [
+          "404 page",
+          "maintenance page",
+          "outage page"
+        ],
+        "placesText": "404 page, maintenance page, outage page"
+      },
+      {
+        "area": "Forms",
+        "places": [
+          "Contact forms",
+          "demo forms",
+          "newsletter signups",
+          "event registrations"
+        ],
+        "placesText": "Contact forms, demo forms, newsletter signups, event registrations"
+      },
+      {
+        "area": "Thank-you pages",
+        "places": [
+          "Confirmation messages",
+          "download pages",
+          "post-submit emails"
+        ],
+        "placesText": "Confirmation messages, download pages, post-submit emails"
+      },
+      {
+        "area": "Web analytics tags",
+        "places": [
+          "Campaign naming conventions",
+          "brand tracking dimensions"
+        ],
+        "placesText": "Campaign naming conventions, brand tracking dimensions"
+      }
+    ]
+  },
+  {
+    "id": "area-9",
+    "number": 9,
+    "title": "Social media and executive digital presence",
+    "description": "The positioning should guide both corporate channels and the public presence of leaders.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Corporate social profiles",
+        "places": [
+          "LinkedIn",
+          "X",
+          "Instagram",
+          "Facebook",
+          "YouTube",
+          "TikTok",
+          "Threads",
+          "regional accounts"
+        ],
+        "placesText": "LinkedIn, X, Instagram, Facebook, YouTube, TikTok, Threads, regional accounts"
+      },
+      {
+        "area": "Profile assets",
+        "places": [
+          "Bio copy",
+          "header images",
+          "pinned posts",
+          "profile images",
+          "highlights"
+        ],
+        "placesText": "Bio copy, header images, pinned posts, profile images, highlights"
+      },
+      {
+        "area": "Content strategy",
+        "places": [
+          "Editorial pillars",
+          "thought leadership themes",
+          "campaign messaging",
+          "hashtag strategy"
+        ],
+        "placesText": "Editorial pillars, thought leadership themes, campaign messaging, hashtag strategy"
+      },
+      {
+        "area": "Social posts",
+        "places": [
+          "Launch posts",
+          "employee stories",
+          "event posts",
+          "product/service posts",
+          "corporate news"
+        ],
+        "placesText": "Launch posts, employee stories, event posts, product/service posts, corporate news"
+      },
+      {
+        "area": "Paid social",
+        "places": [
+          "Sponsored posts",
+          "lead-gen forms",
+          "carousel ads",
+          "video ads",
+          "retargeting copy"
+        ],
+        "placesText": "Sponsored posts, lead-gen forms, carousel ads, video ads, retargeting copy"
+      },
+      {
+        "area": "Executive social",
+        "places": [
+          "CEO LinkedIn profile",
+          "executive bios",
+          "thought leadership posts",
+          "speaking announcements"
+        ],
+        "placesText": "CEO LinkedIn profile, executive bios, thought leadership posts, speaking announcements"
+      },
+      {
+        "area": "Employee advocacy",
+        "places": [
+          "Suggested posts",
+          "social sharing packs",
+          "employee guidelines"
+        ],
+        "placesText": "Suggested posts, social sharing packs, employee guidelines"
+      },
+      {
+        "area": "Community management",
+        "places": [
+          "Response templates",
+          "escalation paths",
+          "tone guidance"
+        ],
+        "placesText": "Response templates, escalation paths, tone guidance"
+      },
+      {
+        "area": "Social listening",
+        "places": [
+          "Brand sentiment tracking",
+          "competitor narrative tracking",
+          "topic monitoring"
+        ],
+        "placesText": "Brand sentiment tracking, competitor narrative tracking, topic monitoring"
+      },
+      {
+        "area": "Influencer/creator activity",
+        "places": [
+          "Briefs",
+          "scripts",
+          "disclosure language",
+          "campaign toolkits"
+        ],
+        "placesText": "Briefs, scripts, disclosure language, campaign toolkits"
+      },
+      {
+        "area": "Video platforms",
+        "places": [
+          "YouTube channel page",
+          "playlists",
+          "video descriptions",
+          "thumbnails",
+          "end cards"
+        ],
+        "placesText": "YouTube channel page, playlists, video descriptions, thumbnails, end cards"
+      },
+      {
+        "area": "Podcasts",
+        "places": [
+          "Show descriptions",
+          "intros/outros",
+          "episode artwork",
+          "guest briefing notes"
+        ],
+        "placesText": "Show descriptions, intros/outros, episode artwork, guest briefing notes"
+      }
+    ]
+  },
+  {
+    "id": "area-10",
+    "number": 10,
+    "title": "Advertising, campaigns, and media",
+    "description": "This includes both brand-level and demand-generation activity.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Brand advertising",
+        "places": [
+          "Campaign idea",
+          "headlines",
+          "taglines",
+          "proof points",
+          "visual identity",
+          "endlines"
+        ],
+        "placesText": "Campaign idea, headlines, taglines, proof points, visual identity, endlines"
+      },
+      {
+        "area": "Out-of-home",
+        "places": [
+          "Billboards",
+          "transit ads",
+          "airport media",
+          "office district placements",
+          "event venue ads"
+        ],
+        "placesText": "Billboards, transit ads, airport media, office district placements, event venue ads"
+      },
+      {
+        "area": "Print advertising",
+        "places": [
+          "Newspapers",
+          "magazines",
+          "trade publications",
+          "conference programmes"
+        ],
+        "placesText": "Newspapers, magazines, trade publications, conference programmes"
+      },
+      {
+        "area": "Digital display",
+        "places": [
+          "Banners",
+          "programmatic ads",
+          "native ads",
+          "homepage takeovers"
+        ],
+        "placesText": "Banners, programmatic ads, native ads, homepage takeovers"
+      },
+      {
+        "area": "Paid search",
+        "places": [
+          "Google/Bing ad copy",
+          "sitelinks",
+          "landing pages",
+          "keyword strategy"
+        ],
+        "placesText": "Google/Bing ad copy, sitelinks, landing pages, keyword strategy"
+      },
+      {
+        "area": "Paid social",
+        "places": [
+          "LinkedIn ads",
+          "Meta ads",
+          "YouTube ads",
+          "TikTok ads",
+          "X ads"
+        ],
+        "placesText": "LinkedIn ads, Meta ads, YouTube ads, TikTok ads, X ads"
+      },
+      {
+        "area": "Video advertising",
+        "places": [
+          "TV",
+          "connected TV",
+          "YouTube pre-roll",
+          "cinema",
+          "event screens"
+        ],
+        "placesText": "TV, connected TV, YouTube pre-roll, cinema, event screens"
+      },
+      {
+        "area": "Audio advertising",
+        "places": [
+          "Radio",
+          "streaming audio",
+          "podcast sponsorships"
+        ],
+        "placesText": "Radio, streaming audio, podcast sponsorships"
+      },
+      {
+        "area": "Sponsorship",
+        "places": [
+          "Sports",
+          "arts",
+          "business events",
+          "academic partnerships",
+          "community programmes"
+        ],
+        "placesText": "Sports, arts, business events, academic partnerships, community programmes"
+      },
+      {
+        "area": "Demand generation",
+        "places": [
+          "Lead-gen campaigns",
+          "webinars",
+          "nurture flows",
+          "ABM campaigns"
+        ],
+        "placesText": "Lead-gen campaigns, webinars, nurture flows, ABM campaigns"
+      },
+      {
+        "area": "Account-based marketing",
+        "places": [
+          "Target account messaging",
+          "personalized landing pages",
+          "executive outreach packs"
+        ],
+        "placesText": "Target account messaging, personalized landing pages, executive outreach packs"
+      },
+      {
+        "area": "Retargeting",
+        "places": [
+          "Display copy",
+          "social retargeting",
+          "abandoned-form emails"
+        ],
+        "placesText": "Display copy, social retargeting, abandoned-form emails"
+      },
+      {
+        "area": "Campaign toolkits",
+        "places": [
+          "Campaign guidelines",
+          "channel adaptations",
+          "localization packs"
+        ],
+        "placesText": "Campaign guidelines, channel adaptations, localization packs"
+      },
+      {
+        "area": "Agency briefs",
+        "places": [
+          "Creative briefs",
+          "media briefs",
+          "PR briefs",
+          "social briefs",
+          "production briefs"
+        ],
+        "placesText": "Creative briefs, media briefs, PR briefs, social briefs, production briefs"
+      },
+      {
+        "area": "Campaign reporting",
+        "places": [
+          "Post-campaign reports",
+          "brand lift studies",
+          "effectiveness dashboards"
+        ],
+        "placesText": "Post-campaign reports, brand lift studies, effectiveness dashboards"
+      }
+    ]
+  },
+  {
+    "id": "area-11",
+    "number": 11,
+    "title": "Public relations, media, and corporate affairs",
+    "description": "The positioning needs to be embedded in how the company shows up publicly.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Corporate boilerplate",
+        "places": [
+          "Press release boilerplate",
+          "media kit",
+          "fact sheet",
+          "company description"
+        ],
+        "placesText": "Press release boilerplate, media kit, fact sheet, company description"
+      },
+      {
+        "area": "Press releases",
+        "places": [
+          "Launch release",
+          "financial releases",
+          "partnership announcements",
+          "acquisition announcements"
+        ],
+        "placesText": "Launch release, financial releases, partnership announcements, acquisition announcements"
+      },
+      {
+        "area": "Media relations",
+        "places": [
+          "Pitch emails",
+          "media briefing notes",
+          "journalist Q&As",
+          "backgrounders"
+        ],
+        "placesText": "Pitch emails, media briefing notes, journalist Q&As, backgrounders"
+      },
+      {
+        "area": "Executive interviews",
+        "places": [
+          "CEO talking points",
+          "spokesperson briefing documents",
+          "interview prep packs"
+        ],
+        "placesText": "CEO talking points, spokesperson briefing documents, interview prep packs"
+      },
+      {
+        "area": "Press kits",
+        "places": [
+          "Company profile",
+          "logos",
+          "photography",
+          "executive bios",
+          "approved language"
+        ],
+        "placesText": "Company profile, logos, photography, executive bios, approved language"
+      },
+      {
+        "area": "Media statements",
+        "places": [
+          "Reactive statements",
+          "holding statements",
+          "crisis responses"
+        ],
+        "placesText": "Reactive statements, holding statements, crisis responses"
+      },
+      {
+        "area": "Issues management",
+        "places": [
+          "Message house",
+          "risk scenarios",
+          "escalation scripts"
+        ],
+        "placesText": "Message house, risk scenarios, escalation scripts"
+      },
+      {
+        "area": "Corporate affairs",
+        "places": [
+          "Government briefings",
+          "policy positions",
+          "stakeholder letters"
+        ],
+        "placesText": "Government briefings, policy positions, stakeholder letters"
+      },
+      {
+        "area": "Public policy",
+        "places": [
+          "Consultation responses",
+          "policy papers",
+          "trade association submissions"
+        ],
+        "placesText": "Consultation responses, policy papers, trade association submissions"
+      },
+      {
+        "area": "Community relations",
+        "places": [
+          "Local community updates",
+          "sponsorship materials",
+          "grant communications"
+        ],
+        "placesText": "Local community updates, sponsorship materials, grant communications"
+      },
+      {
+        "area": "Awards submissions",
+        "places": [
+          "Corporate awards",
+          "employer awards",
+          "sustainability awards",
+          "industry awards"
+        ],
+        "placesText": "Corporate awards, employer awards, sustainability awards, industry awards"
+      },
+      {
+        "area": "Analyst relations",
+        "places": [
+          "Analyst briefing decks",
+          "briefing scripts",
+          "analyst reports",
+          "market positioning papers"
+        ],
+        "placesText": "Analyst briefing decks, briefing scripts, analyst reports, market positioning papers"
+      },
+      {
+        "area": "Reputation tracking",
+        "places": [
+          "Media monitoring",
+          "sentiment reports",
+          "share of voice",
+          "message penetration"
+        ],
+        "placesText": "Media monitoring, sentiment reports, share of voice, message penetration"
+      }
+    ]
+  },
+  {
+    "id": "area-12",
+    "number": 12,
+    "title": "Investor relations, financial reporting, and company reporting",
+    "description": "A new positioning should be visible in formal corporate reporting, while remaining compliant and evidence-based.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Annual report",
+        "places": [
+          "Chair statement",
+          "CEO statement",
+          "strategic report",
+          "business model",
+          "market overview"
+        ],
+        "placesText": "Chair statement, CEO statement, strategic report, business model, market overview"
+      },
+      {
+        "area": "Interim reports",
+        "places": [
+          "Half-year report",
+          "quarterly report",
+          "trading updates"
+        ],
+        "placesText": "Half-year report, quarterly report, trading updates"
+      },
+      {
+        "area": "Investor presentations",
+        "places": [
+          "Results decks",
+          "capital markets day deck",
+          "investor roadshow deck"
+        ],
+        "placesText": "Results decks, capital markets day deck, investor roadshow deck"
+      },
+      {
+        "area": "Investment case",
+        "places": [
+          "Equity story",
+          "growth strategy",
+          "competitive advantage",
+          "market opportunity"
+        ],
+        "placesText": "Equity story, growth strategy, competitive advantage, market opportunity"
+      },
+      {
+        "area": "Shareholder communications",
+        "places": [
+          "AGM notice",
+          "shareholder letters",
+          "proxy materials",
+          "dividend communications"
+        ],
+        "placesText": "AGM notice, shareholder letters, proxy materials, dividend communications"
+      },
+      {
+        "area": "Regulatory announcements",
+        "places": [
+          "RNS/market announcements",
+          "8-K/10-K/10-Q-style filings where relevant"
+        ],
+        "placesText": "RNS/market announcements, 8-K/10-K/10-Q-style filings where relevant"
+      },
+      {
+        "area": "Financial results",
+        "places": [
+          "Press releases",
+          "analyst call scripts",
+          "webcasts",
+          "transcripts"
+        ],
+        "placesText": "Press releases, analyst call scripts, webcasts, transcripts"
+      },
+      {
+        "area": "AGM",
+        "places": [
+          "Chair script",
+          "CEO presentation",
+          "venue branding",
+          "shareholder Q&A"
+        ],
+        "placesText": "Chair script, CEO presentation, venue branding, shareholder Q&A"
+      },
+      {
+        "area": "Capital markets day",
+        "places": [
+          "Event branding",
+          "presentation materials",
+          "videos",
+          "speaker scripts"
+        ],
+        "placesText": "Event branding, presentation materials, videos, speaker scripts"
+      },
+      {
+        "area": "Debt investor materials",
+        "places": [
+          "Bondholder presentations",
+          "credit rating agency presentations"
+        ],
+        "placesText": "Bondholder presentations, credit rating agency presentations"
+      },
+      {
+        "area": "ESG reports",
+        "places": [
+          "Sustainability report",
+          "impact report",
+          "climate report",
+          "DEI report"
+        ],
+        "placesText": "Sustainability report, impact report, climate report, DEI report"
+      },
+      {
+        "area": "Modern slavery statements",
+        "places": [
+          "Supplier responsibility language",
+          "ethical sourcing narrative"
+        ],
+        "placesText": "Supplier responsibility language, ethical sourcing narrative"
+      },
+      {
+        "area": "Tax strategy",
+        "places": [
+          "Public tax strategy document",
+          "responsible business framing"
+        ],
+        "placesText": "Public tax strategy document, responsible business framing"
+      },
+      {
+        "area": "Governance reports",
+        "places": [
+          "Corporate governance statement",
+          "committee reports",
+          "board effectiveness materials"
+        ],
+        "placesText": "Corporate governance statement, committee reports, board effectiveness materials"
+      },
+      {
+        "area": "Integrated reporting",
+        "places": [
+          "Strategic narrative",
+          "stakeholder value creation model",
+          "non-financial metrics"
+        ],
+        "placesText": "Strategic narrative, stakeholder value creation model, non-financial metrics"
+      },
+      {
+        "area": "Investor website",
+        "places": [
+          "IR homepage",
+          "financial calendar",
+          "downloadable reports",
+          "leadership profiles"
+        ],
+        "placesText": "IR homepage, financial calendar, downloadable reports, leadership profiles"
+      }
+    ]
+  },
+  {
+    "id": "area-13",
+    "number": 13,
+    "title": "Sales, business development, and customer-facing materials",
+    "description": "The positioning needs to translate into commercial conversations.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Sales narrative",
+        "places": [
+          "Sales story",
+          "customer problem framing",
+          "discovery questions",
+          "value proposition"
+        ],
+        "placesText": "Sales story, customer problem framing, discovery questions, value proposition"
+      },
+      {
+        "area": "Sales decks",
+        "places": [
+          "Master sales deck",
+          "vertical decks",
+          "solution decks",
+          "account-specific decks"
+        ],
+        "placesText": "Master sales deck, vertical decks, solution decks, account-specific decks"
+      },
+      {
+        "area": "Pitch materials",
+        "places": [
+          "Credentials deck",
+          "proposal decks",
+          "RFP presentations",
+          "finalist presentations"
+        ],
+        "placesText": "Credentials deck, proposal decks, RFP presentations, finalist presentations"
+      },
+      {
+        "area": "Proposals",
+        "places": [
+          "Executive summaries",
+          "cover letters",
+          "solution narratives",
+          "win themes"
+        ],
+        "placesText": "Executive summaries, cover letters, solution narratives, win themes"
+      },
+      {
+        "area": "RFP/RFI responses",
+        "places": [
+          "Standard answers",
+          "company profile",
+          "ESG responses",
+          "security responses"
+        ],
+        "placesText": "Standard answers, company profile, ESG responses, security responses"
+      },
+      {
+        "area": "Case studies",
+        "places": [
+          "Customer success stories",
+          "proof points",
+          "metrics",
+          "testimonial framing"
+        ],
+        "placesText": "Customer success stories, proof points, metrics, testimonial framing"
+      },
+      {
+        "area": "Brochures",
+        "places": [
+          "Corporate brochure",
+          "product/service brochures",
+          "sector brochures"
+        ],
+        "placesText": "Corporate brochure, product/service brochures, sector brochures"
+      },
+      {
+        "area": "One-pagers",
+        "places": [
+          "Capability sheets",
+          "solution sheets",
+          "comparison sheets",
+          "market explainers"
+        ],
+        "placesText": "Capability sheets, solution sheets, comparison sheets, market explainers"
+      },
+      {
+        "area": "Battlecards",
+        "places": [
+          "Competitor positioning",
+          "objection handling",
+          "proof points"
+        ],
+        "placesText": "Competitor positioning, objection handling, proof points"
+      },
+      {
+        "area": "Sales scripts",
+        "places": [
+          "Call scripts",
+          "voicemail scripts",
+          "email sequences",
+          "LinkedIn outreach"
+        ],
+        "placesText": "Call scripts, voicemail scripts, email sequences, LinkedIn outreach"
+      },
+      {
+        "area": "CRM enablement",
+        "places": [
+          "Email templates",
+          "playbooks",
+          "lead scoring",
+          "account planning documents"
+        ],
+        "placesText": "Email templates, playbooks, lead scoring, account planning documents"
+      },
+      {
+        "area": "Customer presentations",
+        "places": [
+          "QBR decks",
+          "renewal decks",
+          "onboarding decks",
+          "strategic review decks"
+        ],
+        "placesText": "QBR decks, renewal decks, onboarding decks, strategic review decks"
+      },
+      {
+        "area": "Customer demos",
+        "places": [
+          "Demo scripts",
+          "demo environments",
+          "sample data",
+          "product walkthroughs"
+        ],
+        "placesText": "Demo scripts, demo environments, sample data, product walkthroughs"
+      },
+      {
+        "area": "Pricing materials",
+        "places": [
+          "Pricing decks",
+          "rate cards",
+          "packaging descriptions",
+          "commercial rationale"
+        ],
+        "placesText": "Pricing decks, rate cards, packaging descriptions, commercial rationale"
+      },
+      {
+        "area": "Contracting support",
+        "places": [
+          "Proposal language",
+          "statement of work templates",
+          "service descriptions"
+        ],
+        "placesText": "Proposal language, statement of work templates, service descriptions"
+      },
+      {
+        "area": "Customer success",
+        "places": [
+          "Customer onboarding",
+          "adoption guides",
+          "success plans",
+          "health-check decks"
+        ],
+        "placesText": "Customer onboarding, adoption guides, success plans, health-check decks"
+      },
+      {
+        "area": "Partner sales",
+        "places": [
+          "Channel decks",
+          "reseller guides",
+          "co-sell narratives",
+          "partner enablement kits"
+        ],
+        "placesText": "Channel decks, reseller guides, co-sell narratives, partner enablement kits"
+      }
+    ]
+  },
+  {
+    "id": "area-14",
+    "number": 14,
+    "title": "Product, service, and experience touchpoints",
+    "description": "Even a corporate positioning should influence product and service experience.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Product naming",
+        "places": [
+          "Product names",
+          "service names",
+          "tier names",
+          "package names"
+        ],
+        "placesText": "Product names, service names, tier names, package names"
+      },
+      {
+        "area": "Product descriptions",
+        "places": [
+          "Website descriptions",
+          "app store listings",
+          "catalog copy",
+          "sales sheets"
+        ],
+        "placesText": "Website descriptions, app store listings, catalog copy, sales sheets"
+      },
+      {
+        "area": "User experience copy",
+        "places": [
+          "In-product messaging",
+          "onboarding screens",
+          "tooltips",
+          "empty states"
+        ],
+        "placesText": "In-product messaging, onboarding screens, tooltips, empty states"
+      },
+      {
+        "area": "Platform interfaces",
+        "places": [
+          "Login pages",
+          "dashboards",
+          "navigation labels",
+          "notifications"
+        ],
+        "placesText": "Login pages, dashboards, navigation labels, notifications"
+      },
+      {
+        "area": "Customer portals",
+        "places": [
+          "Portal homepage",
+          "support copy",
+          "account messages",
+          "knowledge base"
+        ],
+        "placesText": "Portal homepage, support copy, account messages, knowledge base"
+      },
+      {
+        "area": "Product onboarding",
+        "places": [
+          "Welcome flows",
+          "tutorials",
+          "checklists",
+          "walkthrough emails"
+        ],
+        "placesText": "Welcome flows, tutorials, checklists, walkthrough emails"
+      },
+      {
+        "area": "Release notes",
+        "places": [
+          "Product update emails",
+          "changelogs",
+          "roadmap updates"
+        ],
+        "placesText": "Product update emails, changelogs, roadmap updates"
+      },
+      {
+        "area": "Service delivery",
+        "places": [
+          "Service blueprints",
+          "customer journey maps",
+          "handover documents"
+        ],
+        "placesText": "Service blueprints, customer journey maps, handover documents"
+      },
+      {
+        "area": "Customer support",
+        "places": [
+          "Help articles",
+          "chatbot scripts",
+          "call centre scripts",
+          "email macros"
+        ],
+        "placesText": "Help articles, chatbot scripts, call centre scripts, email macros"
+      },
+      {
+        "area": "SLAs and service documents",
+        "places": [
+          "Service descriptions",
+          "support terms",
+          "escalation processes"
+        ],
+        "placesText": "Service descriptions, support terms, escalation processes"
+      },
+      {
+        "area": "Packaging",
+        "places": [
+          "Physical packaging",
+          "labels",
+          "inserts",
+          "QR-code landing pages"
+        ],
+        "placesText": "Physical packaging, labels, inserts, QR-code landing pages"
+      },
+      {
+        "area": "Documentation",
+        "places": [
+          "User guides",
+          "technical manuals",
+          "implementation guides",
+          "API docs"
+        ],
+        "placesText": "User guides, technical manuals, implementation guides, API docs"
+      },
+      {
+        "area": "Training",
+        "places": [
+          "Customer training decks",
+          "certification programmes",
+          "webinars"
+        ],
+        "placesText": "Customer training decks, certification programmes, webinars"
+      },
+      {
+        "area": "Feedback loops",
+        "places": [
+          "NPS surveys",
+          "CSAT surveys",
+          "feedback forms",
+          "review requests"
+        ],
+        "placesText": "NPS surveys, CSAT surveys, feedback forms, review requests"
+      },
+      {
+        "area": "Communities",
+        "places": [
+          "User communities",
+          "forums",
+          "customer advisory boards",
+          "beta programmes"
+        ],
+        "placesText": "User communities, forums, customer advisory boards, beta programmes"
+      }
+    ]
+  },
+  {
+    "id": "area-15",
+    "number": 15,
+    "title": "Customer communications and lifecycle marketing",
+    "description": "The positioning should shape every recurring customer communication.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Customer announcements",
+        "places": [
+          "Brand launch email",
+          "product updates",
+          "service updates",
+          "policy updates"
+        ],
+        "placesText": "Brand launch email, product updates, service updates, policy updates"
+      },
+      {
+        "area": "Lifecycle emails",
+        "places": [
+          "Welcome",
+          "onboarding",
+          "nurture",
+          "renewal",
+          "upsell",
+          "win-back",
+          "reactivation"
+        ],
+        "placesText": "Welcome, onboarding, nurture, renewal, upsell, win-back, reactivation"
+      },
+      {
+        "area": "Newsletters",
+        "places": [
+          "Customer newsletter",
+          "sector newsletter",
+          "product newsletter"
+        ],
+        "placesText": "Customer newsletter, sector newsletter, product newsletter"
+      },
+      {
+        "area": "Transactional emails",
+        "places": [
+          "Confirmations",
+          "receipts",
+          "invoices",
+          "password resets",
+          "appointment reminders"
+        ],
+        "placesText": "Confirmations, receipts, invoices, password resets, appointment reminders"
+      },
+      {
+        "area": "Service communications",
+        "places": [
+          "Outage notices",
+          "maintenance emails",
+          "support updates",
+          "escalation emails"
+        ],
+        "placesText": "Outage notices, maintenance emails, support updates, escalation emails"
+      },
+      {
+        "area": "Renewal communications",
+        "places": [
+          "Renewal letters",
+          "renewal emails",
+          "account review decks"
+        ],
+        "placesText": "Renewal letters, renewal emails, account review decks"
+      },
+      {
+        "area": "Customer success",
+        "places": [
+          "Success plans",
+          "QBRs",
+          "adoption emails",
+          "training invitations"
+        ],
+        "placesText": "Success plans, QBRs, adoption emails, training invitations"
+      },
+      {
+        "area": "Loyalty or advocacy",
+        "places": [
+          "Referral programmes",
+          "ambassador programmes",
+          "review requests"
+        ],
+        "placesText": "Referral programmes, ambassador programmes, review requests"
+      },
+      {
+        "area": "Events",
+        "places": [
+          "Customer roundtables",
+          "user groups",
+          "customer councils"
+        ],
+        "placesText": "Customer roundtables, user groups, customer councils"
+      },
+      {
+        "area": "Surveys",
+        "places": [
+          "NPS",
+          "CSAT",
+          "CES",
+          "customer research invitations"
+        ],
+        "placesText": "NPS, CSAT, CES, customer research invitations"
+      },
+      {
+        "area": "Legal notices",
+        "places": [
+          "Terms updates",
+          "privacy updates",
+          "data protection notices"
+        ],
+        "placesText": "Terms updates, privacy updates, data protection notices"
+      },
+      {
+        "area": "Account management",
+        "places": [
+          "Account plans",
+          "contact strategies",
+          "executive sponsor notes"
+        ],
+        "placesText": "Account plans, contact strategies, executive sponsor notes"
+      }
+    ]
+  },
+  {
+    "id": "area-16",
+    "number": 16,
+    "title": "Events, conferences, trade shows, and exhibitions",
+    "description": "Events are among the most visible places for a new positioning to appear.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Trade shows",
+        "places": [
+          "Stand design",
+          "booth graphics",
+          "demo stations",
+          "brochures",
+          "giveaways"
+        ],
+        "placesText": "Stand design, booth graphics, demo stations, brochures, giveaways"
+      },
+      {
+        "area": "Conferences",
+        "places": [
+          "Sponsorship packages",
+          "speaker sessions",
+          "panel descriptions",
+          "event apps"
+        ],
+        "placesText": "Sponsorship packages, speaker sessions, panel descriptions, event apps"
+      },
+      {
+        "area": "Exhibition stands",
+        "places": [
+          "Backdrops",
+          "counters",
+          "screens",
+          "signage",
+          "QR codes",
+          "lead capture forms"
+        ],
+        "placesText": "Backdrops, counters, screens, signage, QR codes, lead capture forms"
+      },
+      {
+        "area": "Event messaging",
+        "places": [
+          "Event theme",
+          "headline copy",
+          "talking points",
+          "proof points"
+        ],
+        "placesText": "Event theme, headline copy, talking points, proof points"
+      },
+      {
+        "area": "Event collateral",
+        "places": [
+          "Delegate packs",
+          "handouts",
+          "one-pagers",
+          "brochures",
+          "business cards"
+        ],
+        "placesText": "Delegate packs, handouts, one-pagers, brochures, business cards"
+      },
+      {
+        "area": "Presentation materials",
+        "places": [
+          "Keynote decks",
+          "breakout decks",
+          "demo decks",
+          "panel slides"
+        ],
+        "placesText": "Keynote decks, breakout decks, demo decks, panel slides"
+      },
+      {
+        "area": "Speaker preparation",
+        "places": [
+          "Speaker briefs",
+          "bios",
+          "scripts",
+          "Q&A",
+          "rehearsal materials"
+        ],
+        "placesText": "Speaker briefs, bios, scripts, Q&A, rehearsal materials"
+      },
+      {
+        "area": "Event videos",
+        "places": [
+          "Intro videos",
+          "booth videos",
+          "showreels",
+          "customer testimonial reels"
+        ],
+        "placesText": "Intro videos, booth videos, showreels, customer testimonial reels"
+      },
+      {
+        "area": "Lead capture",
+        "places": [
+          "Badge scanning",
+          "follow-up emails",
+          "CRM campaign names"
+        ],
+        "placesText": "Badge scanning, follow-up emails, CRM campaign names"
+      },
+      {
+        "area": "Sponsorship assets",
+        "places": [
+          "Logos",
+          "ads",
+          "programme copy",
+          "lanyards",
+          "badges",
+          "banners"
+        ],
+        "placesText": "Logos, ads, programme copy, lanyards, badges, banners"
+      },
+      {
+        "area": "Hospitality",
+        "places": [
+          "Invitations",
+          "menus",
+          "table cards",
+          "dinner speeches",
+          "thank-you notes"
+        ],
+        "placesText": "Invitations, menus, table cards, dinner speeches, thank-you notes"
+      },
+      {
+        "area": "Roundtables",
+        "places": [
+          "Discussion guides",
+          "moderator scripts",
+          "delegate packs",
+          "follow-up summaries"
+        ],
+        "placesText": "Discussion guides, moderator scripts, delegate packs, follow-up summaries"
+      },
+      {
+        "area": "Webinars",
+        "places": [
+          "Registration pages",
+          "confirmation emails",
+          "holding slides",
+          "recordings"
+        ],
+        "placesText": "Registration pages, confirmation emails, holding slides, recordings"
+      },
+      {
+        "area": "Virtual events",
+        "places": [
+          "Platform branding",
+          "lobby pages",
+          "chat prompts",
+          "digital booths"
+        ],
+        "placesText": "Platform branding, lobby pages, chat prompts, digital booths"
+      },
+      {
+        "area": "Hybrid events",
+        "places": [
+          "Livestream overlays",
+          "captions",
+          "event microsites",
+          "remote attendee packs"
+        ],
+        "placesText": "Livestream overlays, captions, event microsites, remote attendee packs"
+      },
+      {
+        "area": "Post-event follow-up",
+        "places": [
+          "Thank-you emails",
+          "content downloads",
+          "sales outreach",
+          "survey forms"
+        ],
+        "placesText": "Thank-you emails, content downloads, sales outreach, survey forms"
+      },
+      {
+        "area": "Awards events",
+        "places": [
+          "Submission copy",
+          "event signage",
+          "acceptance speeches",
+          "social posts"
+        ],
+        "placesText": "Submission copy, event signage, acceptance speeches, social posts"
+      }
+    ]
+  },
+  {
+    "id": "area-17",
+    "number": 17,
+    "title": "External leadership events and thought leadership",
+    "description": "The positioning should be embedded in what leaders say, where they appear, and how they are introduced.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "CEO speeches",
+        "places": [
+          "Keynotes",
+          "industry addresses",
+          "internal/external town halls"
+        ],
+        "placesText": "Keynotes, industry addresses, internal/external town halls"
+      },
+      {
+        "area": "Executive panels",
+        "places": [
+          "Panel briefing notes",
+          "talking points",
+          "moderator questions"
+        ],
+        "placesText": "Panel briefing notes, talking points, moderator questions"
+      },
+      {
+        "area": "Fireside chats",
+        "places": [
+          "Interview scripts",
+          "briefing documents",
+          "intro copy"
+        ],
+        "placesText": "Interview scripts, briefing documents, intro copy"
+      },
+      {
+        "area": "Industry events",
+        "places": [
+          "Conference speaker bios",
+          "session abstracts",
+          "presentation slides"
+        ],
+        "placesText": "Conference speaker bios, session abstracts, presentation slides"
+      },
+      {
+        "area": "Government or policy events",
+        "places": [
+          "Briefing papers",
+          "stakeholder messages",
+          "consultation responses"
+        ],
+        "placesText": "Briefing papers, stakeholder messages, consultation responses"
+      },
+      {
+        "area": "Investor events",
+        "places": [
+          "Roadshows",
+          "capital markets days",
+          "analyst calls"
+        ],
+        "placesText": "Roadshows, capital markets days, analyst calls"
+      },
+      {
+        "area": "Media appearances",
+        "places": [
+          "Broadcast interviews",
+          "podcast interviews",
+          "print interviews"
+        ],
+        "placesText": "Broadcast interviews, podcast interviews, print interviews"
+      },
+      {
+        "area": "Academic partnerships",
+        "places": [
+          "Guest lectures",
+          "research partnerships",
+          "university events"
+        ],
+        "placesText": "Guest lectures, research partnerships, university events"
+      },
+      {
+        "area": "Awards judging",
+        "places": [
+          "Executive judge bios",
+          "organizational descriptions"
+        ],
+        "placesText": "Executive judge bios, organizational descriptions"
+      },
+      {
+        "area": "LinkedIn thought leadership",
+        "places": [
+          "Executive posts",
+          "articles",
+          "newsletters",
+          "comments"
+        ],
+        "placesText": "Executive posts, articles, newsletters, comments"
+      },
+      {
+        "area": "Ghostwritten content",
+        "places": [
+          "Op-eds",
+          "speeches",
+          "bylines",
+          "forewords",
+          "white paper introductions"
+        ],
+        "placesText": "Op-eds, speeches, bylines, forewords, white paper introductions"
+      },
+      {
+        "area": "Customer events",
+        "places": [
+          "Executive sponsor messages",
+          "keynote addresses",
+          "customer advisory boards"
+        ],
+        "placesText": "Executive sponsor messages, keynote addresses, customer advisory boards"
+      },
+      {
+        "area": "Partner events",
+        "places": [
+          "Joint keynotes",
+          "co-branded panels",
+          "alliance announcements"
+        ],
+        "placesText": "Joint keynotes, co-branded panels, alliance announcements"
+      }
+    ]
+  },
+  {
+    "id": "area-18",
+    "number": 18,
+    "title": "Thought leadership, content, and editorial",
+    "description": "The positioning should guide what the company chooses to talk about.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Editorial strategy",
+        "places": [
+          "Content pillars",
+          "themes",
+          "audience journeys",
+          "publishing cadence"
+        ],
+        "placesText": "Content pillars, themes, audience journeys, publishing cadence"
+      },
+      {
+        "area": "White papers",
+        "places": [
+          "Executive summaries",
+          "introductions",
+          "conclusions",
+          "proof points"
+        ],
+        "placesText": "Executive summaries, introductions, conclusions, proof points"
+      },
+      {
+        "area": "Research reports",
+        "places": [
+          "Market reports",
+          "benchmark reports",
+          "proprietary data studies"
+        ],
+        "placesText": "Market reports, benchmark reports, proprietary data studies"
+      },
+      {
+        "area": "Articles and blogs",
+        "places": [
+          "Corporate blog",
+          "industry commentary",
+          "expert perspectives"
+        ],
+        "placesText": "Corporate blog, industry commentary, expert perspectives"
+      },
+      {
+        "area": "Opinion pieces",
+        "places": [
+          "CEO bylines",
+          "trade press articles",
+          "op-eds"
+        ],
+        "placesText": "CEO bylines, trade press articles, op-eds"
+      },
+      {
+        "area": "E-books and guides",
+        "places": [
+          "Downloadable guides",
+          "how-to content",
+          "market education"
+        ],
+        "placesText": "Downloadable guides, how-to content, market education"
+      },
+      {
+        "area": "Infographics",
+        "places": [
+          "Data storytelling",
+          "visual explainers",
+          "social graphics"
+        ],
+        "placesText": "Data storytelling, visual explainers, social graphics"
+      },
+      {
+        "area": "Video content",
+        "places": [
+          "Brand films",
+          "explainers",
+          "interviews",
+          "event highlights"
+        ],
+        "placesText": "Brand films, explainers, interviews, event highlights"
+      },
+      {
+        "area": "Podcasts",
+        "places": [
+          "Podcast series",
+          "episode themes",
+          "guest introductions"
+        ],
+        "placesText": "Podcast series, episode themes, guest introductions"
+      },
+      {
+        "area": "Webinars",
+        "places": [
+          "Topic selection",
+          "scripts",
+          "intro/outro",
+          "follow-up content"
+        ],
+        "placesText": "Topic selection, scripts, intro/outro, follow-up content"
+      },
+      {
+        "area": "Customer stories",
+        "places": [
+          "Case studies",
+          "testimonials",
+          "customer films"
+        ],
+        "placesText": "Case studies, testimonials, customer films"
+      },
+      {
+        "area": "Research partnerships",
+        "places": [
+          "Co-authored reports",
+          "university partnerships",
+          "think tank collaborations"
+        ],
+        "placesText": "Co-authored reports, university partnerships, think tank collaborations"
+      },
+      {
+        "area": "Awards content",
+        "places": [
+          "Award entries",
+          "winner announcements",
+          "case summaries"
+        ],
+        "placesText": "Award entries, winner announcements, case summaries"
+      }
+    ]
+  },
+  {
+    "id": "area-19",
+    "number": 19,
+    "title": "Brand campaigns and launch-specific activation",
+    "description": "This covers the actual rollout moment and supporting activation.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Launch campaign",
+        "places": [
+          "Campaign theme",
+          "launch message",
+          "launch visuals",
+          "campaign landing page"
+        ],
+        "placesText": "Campaign theme, launch message, launch visuals, campaign landing page"
+      },
+      {
+        "area": "Internal teaser",
+        "places": [
+          "Countdown",
+          "posters",
+          "intranet banners",
+          "teaser videos"
+        ],
+        "placesText": "Countdown, posters, intranet banners, teaser videos"
+      },
+      {
+        "area": "External launch",
+        "places": [
+          "Press release",
+          "website update",
+          "social launch",
+          "customer email"
+        ],
+        "placesText": "Press release, website update, social launch, customer email"
+      },
+      {
+        "area": "Launch film",
+        "places": [
+          "Corporate brand film",
+          "CEO message",
+          "employee cut",
+          "social cutdowns"
+        ],
+        "placesText": "Corporate brand film, CEO message, employee cut, social cutdowns"
+      },
+      {
+        "area": "Launch microsite",
+        "places": [
+          "Brand story",
+          "FAQs",
+          "stakeholder-specific pages",
+          "downloadable assets"
+        ],
+        "placesText": "Brand story, FAQs, stakeholder-specific pages, downloadable assets"
+      },
+      {
+        "area": "Launch toolkit",
+        "places": [
+          "Copy bank",
+          "social assets",
+          "email templates",
+          "presentation slides"
+        ],
+        "placesText": "Copy bank, social assets, email templates, presentation slides"
+      },
+      {
+        "area": "Stakeholder letters",
+        "places": [
+          "Customer letter",
+          "partner letter",
+          "investor note",
+          "supplier note"
+        ],
+        "placesText": "Customer letter, partner letter, investor note, supplier note"
+      },
+      {
+        "area": "Media campaign",
+        "places": [
+          "Paid media",
+          "earned media",
+          "sponsored content"
+        ],
+        "placesText": "Paid media, earned media, sponsored content"
+      },
+      {
+        "area": "Employee activation",
+        "places": [
+          "Workshops",
+          "competitions",
+          "manager sessions",
+          "ambassador programme"
+        ],
+        "placesText": "Workshops, competitions, manager sessions, ambassador programme"
+      },
+      {
+        "area": "Local market activation",
+        "places": [
+          "Regional launch kits",
+          "translations",
+          "market-specific proof points"
+        ],
+        "placesText": "Regional launch kits, translations, market-specific proof points"
+      },
+      {
+        "area": "Measurement",
+        "places": [
+          "Awareness tracking",
+          "engagement",
+          "sentiment",
+          "adoption",
+          "consistency audits"
+        ],
+        "placesText": "Awareness tracking, engagement, sentiment, adoption, consistency audits"
+      }
+    ]
+  },
+  {
+    "id": "area-20",
+    "number": 20,
+    "title": "Partners, alliances, suppliers, and third parties",
+    "description": "Third parties often continue using outdated descriptions unless actively managed.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Partner portals",
+        "places": [
+          "Partner homepage",
+          "downloadable assets",
+          "co-sell materials"
+        ],
+        "placesText": "Partner homepage, downloadable assets, co-sell materials"
+      },
+      {
+        "area": "Channel partners",
+        "places": [
+          "Reseller decks",
+          "distributor materials",
+          "partner enablement packs"
+        ],
+        "placesText": "Reseller decks, distributor materials, partner enablement packs"
+      },
+      {
+        "area": "Alliance marketing",
+        "places": [
+          "Co-branded campaigns",
+          "joint press releases",
+          "joint webinars"
+        ],
+        "placesText": "Co-branded campaigns, joint press releases, joint webinars"
+      },
+      {
+        "area": "Supplier communications",
+        "places": [
+          "Supplier letters",
+          "procurement portal copy",
+          "supplier code of conduct"
+        ],
+        "placesText": "Supplier letters, procurement portal copy, supplier code of conduct"
+      },
+      {
+        "area": "Procurement",
+        "places": [
+          "RFP templates",
+          "vendor onboarding packs",
+          "sourcing presentations"
+        ],
+        "placesText": "RFP templates, vendor onboarding packs, sourcing presentations"
+      },
+      {
+        "area": "Agencies",
+        "places": [
+          "Brand briefs",
+          "comms briefs",
+          "creative briefs",
+          "master messaging docs"
+        ],
+        "placesText": "Brand briefs, comms briefs, creative briefs, master messaging docs"
+      },
+      {
+        "area": "Consultants",
+        "places": [
+          "Transformation decks",
+          "programme language",
+          "executive updates"
+        ],
+        "placesText": "Transformation decks, programme language, executive updates"
+      },
+      {
+        "area": "Legal advisers",
+        "places": [
+          "Standard descriptions",
+          "transaction documents",
+          "regulatory filings"
+        ],
+        "placesText": "Standard descriptions, transaction documents, regulatory filings"
+      },
+      {
+        "area": "Recruitment agencies",
+        "places": [
+          "Employer brand copy",
+          "job description templates",
+          "candidate packs"
+        ],
+        "placesText": "Employer brand copy, job description templates, candidate packs"
+      },
+      {
+        "area": "Industry associations",
+        "places": [
+          "Member profiles",
+          "directory entries",
+          "event descriptions"
+        ],
+        "placesText": "Member profiles, directory entries, event descriptions"
+      },
+      {
+        "area": "Marketplace listings",
+        "places": [
+          "Partner directories",
+          "app marketplaces",
+          "procurement marketplaces"
+        ],
+        "placesText": "Partner directories, app marketplaces, procurement marketplaces"
+      },
+      {
+        "area": "Certifications",
+        "places": [
+          "Certification profiles",
+          "accreditation listings",
+          "audit documentation"
+        ],
+        "placesText": "Certification profiles, accreditation listings, audit documentation"
+      },
+      {
+        "area": "Franchise/license models",
+        "places": [
+          "Franchise manuals",
+          "co-branding rules",
+          "local market templates"
+        ],
+        "placesText": "Franchise manuals, co-branding rules, local market templates"
+      }
+    ]
+  },
+  {
+    "id": "area-21",
+    "number": 21,
+    "title": "Legal, compliance, risk, and regulatory materials",
+    "description": "The positioning may need to be reflected carefully, especially where language must be precise.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Terms and conditions",
+        "places": [
+          "Website terms",
+          "customer terms",
+          "supplier terms"
+        ],
+        "placesText": "Website terms, customer terms, supplier terms"
+      },
+      {
+        "area": "Privacy materials",
+        "places": [
+          "Privacy policy",
+          "cookie policy",
+          "data processing notices"
+        ],
+        "placesText": "Privacy policy, cookie policy, data processing notices"
+      },
+      {
+        "area": "Compliance statements",
+        "places": [
+          "Regulatory disclosures",
+          "compliance certificates",
+          "audit statements"
+        ],
+        "placesText": "Regulatory disclosures, compliance certificates, audit statements"
+      },
+      {
+        "area": "Contracts",
+        "places": [
+          "Master services agreements",
+          "statements of work",
+          "order forms"
+        ],
+        "placesText": "Master services agreements, statements of work, order forms"
+      },
+      {
+        "area": "Policies",
+        "places": [
+          "Code of conduct",
+          "anti-bribery policy",
+          "modern slavery policy",
+          "ESG policies"
+        ],
+        "placesText": "Code of conduct, anti-bribery policy, modern slavery policy, ESG policies"
+      },
+      {
+        "area": "Risk documents",
+        "places": [
+          "Risk appetite statements",
+          "risk registers",
+          "board risk reports"
+        ],
+        "placesText": "Risk appetite statements, risk registers, board risk reports"
+      },
+      {
+        "area": "Crisis communications",
+        "places": [
+          "Holding statements",
+          "escalation playbooks",
+          "spokesperson guidance"
+        ],
+        "placesText": "Holding statements, escalation playbooks, spokesperson guidance"
+      },
+      {
+        "area": "Litigation support",
+        "places": [
+          "Corporate descriptions",
+          "witness statements",
+          "legal correspondence"
+        ],
+        "placesText": "Corporate descriptions, witness statements, legal correspondence"
+      },
+      {
+        "area": "Regulatory submissions",
+        "places": [
+          "Consultation responses",
+          "licensing documents",
+          "formal disclosures"
+        ],
+        "placesText": "Consultation responses, licensing documents, formal disclosures"
+      },
+      {
+        "area": "Insurance documents",
+        "places": [
+          "Broker presentations",
+          "risk summaries",
+          "policy descriptions"
+        ],
+        "placesText": "Broker presentations, risk summaries, policy descriptions"
+      },
+      {
+        "area": "Data protection",
+        "places": [
+          "DPIAs",
+          "data subject communications",
+          "breach notifications"
+        ],
+        "placesText": "DPIAs, data subject communications, breach notifications"
+      },
+      {
+        "area": "Accessibility",
+        "places": [
+          "Accessibility statement",
+          "accessibility audits",
+          "inclusive language guidance"
+        ],
+        "placesText": "Accessibility statement, accessibility audits, inclusive language guidance"
+      }
+    ]
+  },
+  {
+    "id": "area-22",
+    "number": 22,
+    "title": "Sustainability, ESG, social impact, and responsible business",
+    "description": "The positioning should align with what the company can credibly prove.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "ESG strategy",
+        "places": [
+          "ESG narrative",
+          "commitments",
+          "pillars",
+          "targets"
+        ],
+        "placesText": "ESG narrative, commitments, pillars, targets"
+      },
+      {
+        "area": "Sustainability report",
+        "places": [
+          "CEO statement",
+          "materiality section",
+          "progress updates"
+        ],
+        "placesText": "CEO statement, materiality section, progress updates"
+      },
+      {
+        "area": "Climate reporting",
+        "places": [
+          "TCFD-style reporting",
+          "transition plans",
+          "net-zero narrative"
+        ],
+        "placesText": "TCFD-style reporting, transition plans, net-zero narrative"
+      },
+      {
+        "area": "Social impact",
+        "places": [
+          "Community programmes",
+          "charitable partnerships",
+          "volunteering materials"
+        ],
+        "placesText": "Community programmes, charitable partnerships, volunteering materials"
+      },
+      {
+        "area": "DEI reporting",
+        "places": [
+          "DEI strategy",
+          "representation data",
+          "inclusion commitments"
+        ],
+        "placesText": "DEI strategy, representation data, inclusion commitments"
+      },
+      {
+        "area": "Supplier responsibility",
+        "places": [
+          "Supplier code",
+          "ethical sourcing",
+          "human rights statements"
+        ],
+        "placesText": "Supplier code, ethical sourcing, human rights statements"
+      },
+      {
+        "area": "Modern slavery",
+        "places": [
+          "Annual statement",
+          "due diligence narrative"
+        ],
+        "placesText": "Annual statement, due diligence narrative"
+      },
+      {
+        "area": "Responsible business",
+        "places": [
+          "Governance language",
+          "stakeholder impact",
+          "ethical principles"
+        ],
+        "placesText": "Governance language, stakeholder impact, ethical principles"
+      },
+      {
+        "area": "Employee volunteering",
+        "places": [
+          "Volunteer day materials",
+          "charity partnerships",
+          "internal stories"
+        ],
+        "placesText": "Volunteer day materials, charity partnerships, internal stories"
+      },
+      {
+        "area": "Impact campaigns",
+        "places": [
+          "Social value campaigns",
+          "sustainability campaigns",
+          "community events"
+        ],
+        "placesText": "Social value campaigns, sustainability campaigns, community events"
+      },
+      {
+        "area": "Certifications",
+        "places": [
+          "B Corp-style materials",
+          "ISO documentation",
+          "sustainability ratings"
+        ],
+        "placesText": "B Corp-style materials, ISO documentation, sustainability ratings"
+      },
+      {
+        "area": "Customer ESG requests",
+        "places": [
+          "RFP responses",
+          "procurement questionnaires",
+          "ESG data packs"
+        ],
+        "placesText": "RFP responses, procurement questionnaires, ESG data packs"
+      }
+    ]
+  },
+  {
+    "id": "area-23",
+    "number": 23,
+    "title": "Corporate identity, visual identity, and branded assets",
+    "description": "Even when the rollout is positioning-led, these assets may need verbal and visual alignment.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Logo lockups",
+        "places": [
+          "Corporate lockups",
+          "division lockups",
+          "partner lockups"
+        ],
+        "placesText": "Corporate lockups, division lockups, partner lockups"
+      },
+      {
+        "area": "Tagline/endline",
+        "places": [
+          "Corporate tagline",
+          "campaign line",
+          "product/service lines"
+        ],
+        "placesText": "Corporate tagline, campaign line, product/service lines"
+      },
+      {
+        "area": "Visual system",
+        "places": [
+          "Color",
+          "typography",
+          "imagery",
+          "iconography",
+          "illustration",
+          "motion"
+        ],
+        "placesText": "Color, typography, imagery, iconography, illustration, motion"
+      },
+      {
+        "area": "Photography",
+        "places": [
+          "Executive photography",
+          "employee photography",
+          "customer photography"
+        ],
+        "placesText": "Executive photography, employee photography, customer photography"
+      },
+      {
+        "area": "Illustration",
+        "places": [
+          "Explainers",
+          "campaign graphics",
+          "infographics"
+        ],
+        "placesText": "Explainers, campaign graphics, infographics"
+      },
+      {
+        "area": "Motion",
+        "places": [
+          "Logo animations",
+          "video intros/outros",
+          "kinetic typography"
+        ],
+        "placesText": "Logo animations, video intros/outros, kinetic typography"
+      },
+      {
+        "area": "Sound",
+        "places": [
+          "Sonic logo",
+          "event walk-on music",
+          "podcast intros",
+          "brand audio"
+        ],
+        "placesText": "Sonic logo, event walk-on music, podcast intros, brand audio"
+      },
+      {
+        "area": "Templates",
+        "places": [
+          "PowerPoint",
+          "Word",
+          "email",
+          "social",
+          "video",
+          "print",
+          "signage"
+        ],
+        "placesText": "PowerPoint, Word, email, social, video, print, signage"
+      },
+      {
+        "area": "Stationery",
+        "places": [
+          "Business cards",
+          "letterheads",
+          "envelopes",
+          "compliments slips"
+        ],
+        "placesText": "Business cards, letterheads, envelopes, compliments slips"
+      },
+      {
+        "area": "Brand guidelines",
+        "places": [
+          "Identity standards",
+          "messaging standards",
+          "accessibility standards"
+        ],
+        "placesText": "Identity standards, messaging standards, accessibility standards"
+      },
+      {
+        "area": "Brand asset library",
+        "places": [
+          "Logos",
+          "templates",
+          "images",
+          "video clips",
+          "copy blocks"
+        ],
+        "placesText": "Logos, templates, images, video clips, copy blocks"
+      },
+      {
+        "area": "Localization",
+        "places": [
+          "Translated guidelines",
+          "market-specific examples",
+          "regional messaging"
+        ],
+        "placesText": "Translated guidelines, market-specific examples, regional messaging"
+      }
+    ]
+  },
+  {
+    "id": "area-24",
+    "number": 24,
+    "title": "Print, collateral, and physical communications",
+    "description": "Printed materials often remain in circulation long after a repositioning.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Corporate brochure",
+        "places": [
+          "Company overview",
+          "purpose",
+          "proof points",
+          "leadership quote"
+        ],
+        "placesText": "Company overview, purpose, proof points, leadership quote"
+      },
+      {
+        "area": "Product/service brochures",
+        "places": [
+          "Capability descriptions",
+          "customer benefits",
+          "proof points"
+        ],
+        "placesText": "Capability descriptions, customer benefits, proof points"
+      },
+      {
+        "area": "Factsheets",
+        "places": [
+          "Corporate factsheet",
+          "sector factsheets",
+          "solution one-pagers"
+        ],
+        "placesText": "Corporate factsheet, sector factsheets, solution one-pagers"
+      },
+      {
+        "area": "Flyers",
+        "places": [
+          "Event handouts",
+          "campaign flyers",
+          "local market materials"
+        ],
+        "placesText": "Event handouts, campaign flyers, local market materials"
+      },
+      {
+        "area": "Posters",
+        "places": [
+          "Internal posters",
+          "recruitment posters",
+          "event posters"
+        ],
+        "placesText": "Internal posters, recruitment posters, event posters"
+      },
+      {
+        "area": "Banners",
+        "places": [
+          "Pull-up banners",
+          "wall banners",
+          "outdoor banners"
+        ],
+        "placesText": "Pull-up banners, wall banners, outdoor banners"
+      },
+      {
+        "area": "Direct mail",
+        "places": [
+          "Customer letters",
+          "campaign mailers",
+          "invitations"
+        ],
+        "placesText": "Customer letters, campaign mailers, invitations"
+      },
+      {
+        "area": "Print newsletters",
+        "places": [
+          "Employee newsletters",
+          "customer newsletters",
+          "investor mailings"
+        ],
+        "placesText": "Employee newsletters, customer newsletters, investor mailings"
+      },
+      {
+        "area": "Office print",
+        "places": [
+          "Letterheads",
+          "envelopes",
+          "folders",
+          "notepads"
+        ],
+        "placesText": "Letterheads, envelopes, folders, notepads"
+      },
+      {
+        "area": "Training materials",
+        "places": [
+          "Workbooks",
+          "facilitator guides",
+          "attendee packs"
+        ],
+        "placesText": "Workbooks, facilitator guides, attendee packs"
+      },
+      {
+        "area": "Customer packs",
+        "places": [
+          "Welcome packs",
+          "renewal packs",
+          "onboarding packs"
+        ],
+        "placesText": "Welcome packs, renewal packs, onboarding packs"
+      },
+      {
+        "area": "Sales leave-behinds",
+        "places": [
+          "Product cards",
+          "comparison sheets",
+          "case study cards"
+        ],
+        "placesText": "Product cards, comparison sheets, case study cards"
+      }
+    ]
+  },
+  {
+    "id": "area-25",
+    "number": 25,
+    "title": "Digital advertising, marketing automation, and data capture",
+    "description": "Positioning should be built into the full digital funnel.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Marketing automation",
+        "places": [
+          "Nurture flows",
+          "scoring emails",
+          "trigger emails",
+          "drip campaigns"
+        ],
+        "placesText": "Nurture flows, scoring emails, trigger emails, drip campaigns"
+      },
+      {
+        "area": "Landing pages",
+        "places": [
+          "Lead capture pages",
+          "webinar pages",
+          "campaign pages"
+        ],
+        "placesText": "Lead capture pages, webinar pages, campaign pages"
+      },
+      {
+        "area": "Forms",
+        "places": [
+          "Form labels",
+          "confirmation copy",
+          "privacy wording",
+          "CTA copy"
+        ],
+        "placesText": "Form labels, confirmation copy, privacy wording, CTA copy"
+      },
+      {
+        "area": "Lead magnets",
+        "places": [
+          "Guides",
+          "reports",
+          "calculators",
+          "assessments"
+        ],
+        "placesText": "Guides, reports, calculators, assessments"
+      },
+      {
+        "area": "Email campaigns",
+        "places": [
+          "Subject lines",
+          "preheaders",
+          "body copy",
+          "CTAs"
+        ],
+        "placesText": "Subject lines, preheaders, body copy, CTAs"
+      },
+      {
+        "area": "Retargeting",
+        "places": [
+          "Display ads",
+          "social retargeting",
+          "dynamic creative"
+        ],
+        "placesText": "Display ads, social retargeting, dynamic creative"
+      },
+      {
+        "area": "ABM platforms",
+        "places": [
+          "Target account ads",
+          "intent-based campaigns",
+          "personalized landing pages"
+        ],
+        "placesText": "Target account ads, intent-based campaigns, personalized landing pages"
+      },
+      {
+        "area": "CRM campaigns",
+        "places": [
+          "Campaign names",
+          "campaign descriptions",
+          "email templates"
+        ],
+        "placesText": "Campaign names, campaign descriptions, email templates"
+      },
+      {
+        "area": "Analytics dashboards",
+        "places": [
+          "Campaign reporting",
+          "brand tracking",
+          "funnel metrics"
+        ],
+        "placesText": "Campaign reporting, brand tracking, funnel metrics"
+      },
+      {
+        "area": "A/B testing",
+        "places": [
+          "Message tests",
+          "CTA tests",
+          "landing page tests"
+        ],
+        "placesText": "Message tests, CTA tests, landing page tests"
+      },
+      {
+        "area": "SEO/SEM",
+        "places": [
+          "Search ads",
+          "organic snippets",
+          "keyword strategy"
+        ],
+        "placesText": "Search ads, organic snippets, keyword strategy"
+      },
+      {
+        "area": "Marketing consent",
+        "places": [
+          "Opt-in copy",
+          "preference centres",
+          "unsubscribe pages"
+        ],
+        "placesText": "Opt-in copy, preference centres, unsubscribe pages"
+      }
+    ]
+  },
+  {
+    "id": "area-26",
+    "number": 26,
+    "title": "Customer service, support, and contact centres",
+    "description": "The positioning should be experienced in service interactions, not just marketing.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Call centre scripts",
+        "places": [
+          "Greetings",
+          "hold scripts",
+          "escalation scripts",
+          "closure scripts"
+        ],
+        "placesText": "Greetings, hold scripts, escalation scripts, closure scripts"
+      },
+      {
+        "area": "IVR",
+        "places": [
+          "Recorded messages",
+          "menu language",
+          "hold music messages"
+        ],
+        "placesText": "Recorded messages, menu language, hold music messages"
+      },
+      {
+        "area": "Help centre",
+        "places": [
+          "Article tone",
+          "category labels",
+          "search results",
+          "support FAQs"
+        ],
+        "placesText": "Article tone, category labels, search results, support FAQs"
+      },
+      {
+        "area": "Chat support",
+        "places": [
+          "Chatbot scripts",
+          "live chat macros",
+          "escalation copy"
+        ],
+        "placesText": "Chatbot scripts, live chat macros, escalation copy"
+      },
+      {
+        "area": "Email support",
+        "places": [
+          "Auto-replies",
+          "case updates",
+          "resolution emails",
+          "complaint responses"
+        ],
+        "placesText": "Auto-replies, case updates, resolution emails, complaint responses"
+      },
+      {
+        "area": "Complaint handling",
+        "places": [
+          "Apology language",
+          "service recovery templates",
+          "escalation letters"
+        ],
+        "placesText": "Apology language, service recovery templates, escalation letters"
+      },
+      {
+        "area": "Customer feedback",
+        "places": [
+          "Survey invitations",
+          "CSAT wording",
+          "NPS follow-up emails"
+        ],
+        "placesText": "Survey invitations, CSAT wording, NPS follow-up emails"
+      },
+      {
+        "area": "Knowledge base",
+        "places": [
+          "Internal agent guides",
+          "troubleshooting scripts",
+          "response templates"
+        ],
+        "placesText": "Internal agent guides, troubleshooting scripts, response templates"
+      },
+      {
+        "area": "Service portals",
+        "places": [
+          "Ticket forms",
+          "dashboard copy",
+          "notification messages"
+        ],
+        "placesText": "Ticket forms, dashboard copy, notification messages"
+      },
+      {
+        "area": "Status pages",
+        "places": [
+          "Outage pages",
+          "incident updates",
+          "maintenance notices"
+        ],
+        "placesText": "Outage pages, incident updates, maintenance notices"
+      },
+      {
+        "area": "Training",
+        "places": [
+          "Agent training",
+          "tone-of-voice coaching",
+          "service principles"
+        ],
+        "placesText": "Agent training, tone-of-voice coaching, service principles"
+      },
+      {
+        "area": "Quality assurance",
+        "places": [
+          "Call scoring criteria",
+          "written response audits"
+        ],
+        "placesText": "Call scoring criteria, written response audits"
+      }
+    ]
+  },
+  {
+    "id": "area-27",
+    "number": 27,
+    "title": "Operations, logistics, and physical brand presence",
+    "description": "These are often forgotten but highly visible in some sectors.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Fleet",
+        "places": [
+          "Vehicles",
+          "vans",
+          "trucks",
+          "delivery bikes",
+          "trailers"
+        ],
+        "placesText": "Vehicles, vans, trucks, delivery bikes, trailers"
+      },
+      {
+        "area": "Uniforms",
+        "places": [
+          "Frontline uniforms",
+          "badges",
+          "PPE",
+          "name tags"
+        ],
+        "placesText": "Frontline uniforms, badges, PPE, name tags"
+      },
+      {
+        "area": "Packaging",
+        "places": [
+          "Boxes",
+          "bags",
+          "labels",
+          "inserts",
+          "tape",
+          "QR codes"
+        ],
+        "placesText": "Boxes, bags, labels, inserts, tape, QR codes"
+      },
+      {
+        "area": "Warehouses",
+        "places": [
+          "Signage",
+          "safety materials",
+          "visitor areas",
+          "staff notices"
+        ],
+        "placesText": "Signage, safety materials, visitor areas, staff notices"
+      },
+      {
+        "area": "Delivery experience",
+        "places": [
+          "Delivery notifications",
+          "driver scripts",
+          "delivery notes"
+        ],
+        "placesText": "Delivery notifications, driver scripts, delivery notes"
+      },
+      {
+        "area": "Invoices and paperwork",
+        "places": [
+          "Delivery notes",
+          "packing slips",
+          "returns forms",
+          "receipts"
+        ],
+        "placesText": "Delivery notes, packing slips, returns forms, receipts"
+      },
+      {
+        "area": "Field teams",
+        "places": [
+          "Engineer uniforms",
+          "service visit scripts",
+          "leave-behind cards"
+        ],
+        "placesText": "Engineer uniforms, service visit scripts, leave-behind cards"
+      },
+      {
+        "area": "Retail environments",
+        "places": [
+          "Store signage",
+          "point-of-sale materials",
+          "window displays"
+        ],
+        "placesText": "Store signage, point-of-sale materials, window displays"
+      },
+      {
+        "area": "Manufacturing sites",
+        "places": [
+          "Site signage",
+          "visitor routes",
+          "safety briefings"
+        ],
+        "placesText": "Site signage, visitor routes, safety briefings"
+      },
+      {
+        "area": "Product labels",
+        "places": [
+          "Labels",
+          "compliance markings",
+          "instruction inserts"
+        ],
+        "placesText": "Labels, compliance markings, instruction inserts"
+      },
+      {
+        "area": "Equipment",
+        "places": [
+          "Branded tools",
+          "kiosks",
+          "machines",
+          "demo units"
+        ],
+        "placesText": "Branded tools, kiosks, machines, demo units"
+      },
+      {
+        "area": "Facilities contractors",
+        "places": [
+          "Cleaning",
+          "catering",
+          "maintenance supplier materials where visible"
+        ],
+        "placesText": "Cleaning, catering, maintenance supplier materials where visible"
+      }
+    ]
+  },
+  {
+    "id": "area-28",
+    "number": 28,
+    "title": "Retail, branch, or customer-facing physical environments",
+    "description": "Relevant for companies with physical locations.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Storefronts",
+        "places": [
+          "External signage",
+          "window displays",
+          "opening hours signs"
+        ],
+        "placesText": "External signage, window displays, opening hours signs"
+      },
+      {
+        "area": "Branch interiors",
+        "places": [
+          "Wall graphics",
+          "service counters",
+          "digital screens"
+        ],
+        "placesText": "Wall graphics, service counters, digital screens"
+      },
+      {
+        "area": "Point of sale",
+        "places": [
+          "Shelf talkers",
+          "product cards",
+          "payment area messaging"
+        ],
+        "placesText": "Shelf talkers, product cards, payment area messaging"
+      },
+      {
+        "area": "Staff scripts",
+        "places": [
+          "Greetings",
+          "service explanations",
+          "complaint handling"
+        ],
+        "placesText": "Greetings, service explanations, complaint handling"
+      },
+      {
+        "area": "Receipts",
+        "places": [
+          "Printed receipts",
+          "email receipts",
+          "returns messages"
+        ],
+        "placesText": "Printed receipts, email receipts, returns messages"
+      },
+      {
+        "area": "Loyalty materials",
+        "places": [
+          "Membership cards",
+          "loyalty emails",
+          "app screens"
+        ],
+        "placesText": "Membership cards, loyalty emails, app screens"
+      },
+      {
+        "area": "Customer forms",
+        "places": [
+          "Application forms",
+          "consent forms",
+          "appointment forms"
+        ],
+        "placesText": "Application forms, consent forms, appointment forms"
+      },
+      {
+        "area": "Queuing systems",
+        "places": [
+          "Ticket machines",
+          "waiting screens",
+          "SMS alerts"
+        ],
+        "placesText": "Ticket machines, waiting screens, SMS alerts"
+      },
+      {
+        "area": "Local advertising",
+        "places": [
+          "Posters",
+          "local press",
+          "community sponsorships"
+        ],
+        "placesText": "Posters, local press, community sponsorships"
+      },
+      {
+        "area": "Branch events",
+        "places": [
+          "Open days",
+          "customer workshops",
+          "local business events"
+        ],
+        "placesText": "Open days, customer workshops, local business events"
+      }
+    ]
+  },
+  {
+    "id": "area-29",
+    "number": 29,
+    "title": "Recruitment marketing and external talent reputation",
+    "description": "Brand positioning and employer brand should work together, not conflict.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Careers site",
+        "places": [
+          "EVP",
+          "culture story",
+          "job search pages",
+          "employee profiles"
+        ],
+        "placesText": "EVP, culture story, job search pages, employee profiles"
+      },
+      {
+        "area": "Job boards",
+        "places": [
+          "LinkedIn",
+          "Indeed",
+          "sector-specific job boards"
+        ],
+        "placesText": "LinkedIn, Indeed, sector-specific job boards"
+      },
+      {
+        "area": "Graduate recruitment",
+        "places": [
+          "Campus materials",
+          "graduate brochures",
+          "assessment centre packs"
+        ],
+        "placesText": "Campus materials, graduate brochures, assessment centre packs"
+      },
+      {
+        "area": "Recruitment campaigns",
+        "places": [
+          "Paid social",
+          "outdoor",
+          "university campaigns"
+        ],
+        "placesText": "Paid social, outdoor, university campaigns"
+      },
+      {
+        "area": "Candidate emails",
+        "places": [
+          "Application confirmation",
+          "interview invites",
+          "offer emails"
+        ],
+        "placesText": "Application confirmation, interview invites, offer emails"
+      },
+      {
+        "area": "Interview materials",
+        "places": [
+          "Interview guides",
+          "scorecards",
+          "company overview decks"
+        ],
+        "placesText": "Interview guides, scorecards, company overview decks"
+      },
+      {
+        "area": "Employer review sites",
+        "places": [
+          "Glassdoor",
+          "Comparably",
+          "Indeed company pages"
+        ],
+        "placesText": "Glassdoor, Comparably, Indeed company pages"
+      },
+      {
+        "area": "Recruitment agencies",
+        "places": [
+          "Agency briefs",
+          "role profiles",
+          "candidate packs"
+        ],
+        "placesText": "Agency briefs, role profiles, candidate packs"
+      },
+      {
+        "area": "Talent communities",
+        "places": [
+          "Newsletter copy",
+          "nurture emails",
+          "event invitations"
+        ],
+        "placesText": "Newsletter copy, nurture emails, event invitations"
+      },
+      {
+        "area": "Careers events",
+        "places": [
+          "Booths",
+          "banners",
+          "recruiter scripts",
+          "giveaway items"
+        ],
+        "placesText": "Booths, banners, recruiter scripts, giveaway items"
+      },
+      {
+        "area": "Internship programmes",
+        "places": [
+          "Welcome packs",
+          "programme guides",
+          "social content"
+        ],
+        "placesText": "Welcome packs, programme guides, social content"
+      },
+      {
+        "area": "Referral programmes",
+        "places": [
+          "Employee referral emails",
+          "referral portal copy"
+        ],
+        "placesText": "Employee referral emails, referral portal copy"
+      }
+    ]
+  },
+  {
+    "id": "area-30",
+    "number": 30,
+    "title": "M&A, corporate development, and integration",
+    "description": "Brand positioning often appears during acquisitions, partnerships, or restructuring.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Acquisition announcements",
+        "places": [
+          "Press releases",
+          "employee emails",
+          "customer letters"
+        ],
+        "placesText": "Press releases, employee emails, customer letters"
+      },
+      {
+        "area": "Integration communications",
+        "places": [
+          "Integration narrative",
+          "FAQs",
+          "leadership updates"
+        ],
+        "placesText": "Integration narrative, FAQs, leadership updates"
+      },
+      {
+        "area": "Investor materials",
+        "places": [
+          "Deal rationale",
+          "synergy story",
+          "strategic fit"
+        ],
+        "placesText": "Deal rationale, synergy story, strategic fit"
+      },
+      {
+        "area": "Employee integration",
+        "places": [
+          "Welcome packs",
+          "town halls",
+          "culture sessions"
+        ],
+        "placesText": "Welcome packs, town halls, culture sessions"
+      },
+      {
+        "area": "Customer assurance",
+        "places": [
+          "Continuity messages",
+          "service updates",
+          "account manager scripts"
+        ],
+        "placesText": "Continuity messages, service updates, account manager scripts"
+      },
+      {
+        "area": "Partner communications",
+        "places": [
+          "Alliance updates",
+          "channel partner FAQs"
+        ],
+        "placesText": "Alliance updates, channel partner FAQs"
+      },
+      {
+        "area": "Brand architecture",
+        "places": [
+          "House of brands decisions",
+          "endorsed brands",
+          "migration plans"
+        ],
+        "placesText": "House of brands decisions, endorsed brands, migration plans"
+      },
+      {
+        "area": "Legal entity communications",
+        "places": [
+          "Entity change notices",
+          "contract assignment letters"
+        ],
+        "placesText": "Entity change notices, contract assignment letters"
+      },
+      {
+        "area": "Systems migration",
+        "places": [
+          "Email domains",
+          "templates",
+          "portals",
+          "signatures"
+        ],
+        "placesText": "Email domains, templates, portals, signatures"
+      },
+      {
+        "area": "Office integration",
+        "places": [
+          "Signage",
+          "office branding",
+          "wayfinding"
+        ],
+        "placesText": "Signage, office branding, wayfinding"
+      },
+      {
+        "area": "Retention communications",
+        "places": [
+          "Talent retention materials",
+          "leadership messages"
+        ],
+        "placesText": "Talent retention materials, leadership messages"
+      },
+      {
+        "area": "Divestment communications",
+        "places": [
+          "Separation narrative",
+          "stakeholder letters",
+          "transition materials"
+        ],
+        "placesText": "Separation narrative, stakeholder letters, transition materials"
+      }
+    ]
+  },
+  {
+    "id": "area-31",
+    "number": 31,
+    "title": "International, regional, and local market adaptation",
+    "description": "A corporate positioning needs to survive translation and cultural adaptation.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Translation",
+        "places": [
+          "Brand narrative",
+          "tagline",
+          "tone of voice",
+          "glossary"
+        ],
+        "placesText": "Brand narrative, tagline, tone of voice, glossary"
+      },
+      {
+        "area": "Localization",
+        "places": [
+          "Market-specific proof points",
+          "examples",
+          "customer stories"
+        ],
+        "placesText": "Market-specific proof points, examples, customer stories"
+      },
+      {
+        "area": "Regional websites",
+        "places": [
+          "Country pages",
+          "local language sites",
+          "local case studies"
+        ],
+        "placesText": "Country pages, local language sites, local case studies"
+      },
+      {
+        "area": "Regional social channels",
+        "places": [
+          "Local handles",
+          "translated posts",
+          "market-specific campaigns"
+        ],
+        "placesText": "Local handles, translated posts, market-specific campaigns"
+      },
+      {
+        "area": "Local PR",
+        "places": [
+          "Local press releases",
+          "spokesperson quotes",
+          "market narratives"
+        ],
+        "placesText": "Local press releases, spokesperson quotes, market narratives"
+      },
+      {
+        "area": "Local sales materials",
+        "places": [
+          "Regional decks",
+          "local brochures",
+          "market-specific RFP answers"
+        ],
+        "placesText": "Regional decks, local brochures, market-specific RFP answers"
+      },
+      {
+        "area": "Local events",
+        "places": [
+          "Trade shows",
+          "roundtables",
+          "local sponsorships"
+        ],
+        "placesText": "Trade shows, roundtables, local sponsorships"
+      },
+      {
+        "area": "Regulatory context",
+        "places": [
+          "Market-specific compliance language",
+          "disclaimers"
+        ],
+        "placesText": "Market-specific compliance language, disclaimers"
+      },
+      {
+        "area": "Cultural nuance",
+        "places": [
+          "Imagery",
+          "idioms",
+          "claims",
+          "values language"
+        ],
+        "placesText": "Imagery, idioms, claims, values language"
+      },
+      {
+        "area": "Regional leadership",
+        "places": [
+          "Country manager talking points",
+          "local employee briefings"
+        ],
+        "placesText": "Country manager talking points, local employee briefings"
+      },
+      {
+        "area": "Partner materials",
+        "places": [
+          "Distributor/reseller localization kits"
+        ],
+        "placesText": "Distributor/reseller localization kits"
+      },
+      {
+        "area": "Governance",
+        "places": [
+          "Translation approval",
+          "local brand champions",
+          "review cycles"
+        ],
+        "placesText": "Translation approval, local brand champions, review cycles"
+      }
+    ]
+  },
+  {
+    "id": "area-32",
+    "number": 32,
+    "title": "Data, analytics, measurement, and reporting",
+    "description": "The rollout should be measured for adoption and business impact.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Brand tracking",
+        "places": [
+          "Awareness",
+          "consideration",
+          "preference",
+          "trust",
+          "differentiation"
+        ],
+        "placesText": "Awareness, consideration, preference, trust, differentiation"
+      },
+      {
+        "area": "Employee tracking",
+        "places": [
+          "Understanding",
+          "belief",
+          "advocacy",
+          "manager confidence"
+        ],
+        "placesText": "Understanding, belief, advocacy, manager confidence"
+      },
+      {
+        "area": "Message adoption",
+        "places": [
+          "Website copy audits",
+          "sales deck audits",
+          "social content audits"
+        ],
+        "placesText": "Website copy audits, sales deck audits, social content audits"
+      },
+      {
+        "area": "Media analysis",
+        "places": [
+          "Share of voice",
+          "message penetration",
+          "sentiment"
+        ],
+        "placesText": "Share of voice, message penetration, sentiment"
+      },
+      {
+        "area": "Sales effectiveness",
+        "places": [
+          "Win rates",
+          "pitch feedback",
+          "proposal quality",
+          "objection handling"
+        ],
+        "placesText": "Win rates, pitch feedback, proposal quality, objection handling"
+      },
+      {
+        "area": "Campaign performance",
+        "places": [
+          "Engagement",
+          "conversion",
+          "recall",
+          "brand lift"
+        ],
+        "placesText": "Engagement, conversion, recall, brand lift"
+      },
+      {
+        "area": "Internal comms metrics",
+        "places": [
+          "Open rates",
+          "attendance",
+          "intranet visits",
+          "Q&A participation"
+        ],
+        "placesText": "Open rates, attendance, intranet visits, Q&A participation"
+      },
+      {
+        "area": "Training completion",
+        "places": [
+          "Brand module completion",
+          "quiz results",
+          "certification"
+        ],
+        "placesText": "Brand module completion, quiz results, certification"
+      },
+      {
+        "area": "Customer perception",
+        "places": [
+          "NPS",
+          "CSAT",
+          "customer interviews",
+          "advisory board feedback"
+        ],
+        "placesText": "NPS, CSAT, customer interviews, advisory board feedback"
+      },
+      {
+        "area": "Investor perception",
+        "places": [
+          "Analyst feedback",
+          "investor questions",
+          "equity story comprehension"
+        ],
+        "placesText": "Analyst feedback, investor questions, equity story comprehension"
+      },
+      {
+        "area": "Brand governance",
+        "places": [
+          "Asset downloads",
+          "approval turnaround",
+          "compliance reviews"
+        ],
+        "placesText": "Asset downloads, approval turnaround, compliance reviews"
+      },
+      {
+        "area": "Regional adoption",
+        "places": [
+          "Local market implementation scorecards"
+        ],
+        "placesText": "Local market implementation scorecards"
+      },
+      {
+        "area": "Executive adoption",
+        "places": [
+          "Consistency in speeches",
+          "interviews",
+          "social posts"
+        ],
+        "placesText": "Consistency in speeches, interviews, social posts"
+      }
+    ]
+  },
+  {
+    "id": "area-33",
+    "number": 33,
+    "title": "Technology, digital infrastructure, and search visibility",
+    "description": "These are less obvious but important for consistency.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Search engine results",
+        "places": [
+          "Title tags",
+          "meta descriptions",
+          "sitelinks",
+          "knowledge panels"
+        ],
+        "placesText": "Title tags, meta descriptions, sitelinks, knowledge panels"
+      },
+      {
+        "area": "AI search visibility",
+        "places": [
+          "Website content structure",
+          "FAQs",
+          "schema",
+          "authoritative descriptions"
+        ],
+        "placesText": "Website content structure, FAQs, schema, authoritative descriptions"
+      },
+      {
+        "area": "Corporate directories",
+        "places": [
+          "Google Business Profile",
+          "Bing Places",
+          "Apple Maps",
+          "industry directories"
+        ],
+        "placesText": "Google Business Profile, Bing Places, Apple Maps, industry directories"
+      },
+      {
+        "area": "Wikipedia/Wikidata",
+        "places": [
+          "Corporate summaries",
+          "factual company description where appropriate"
+        ],
+        "placesText": "Corporate summaries, factual company description where appropriate"
+      },
+      {
+        "area": "App stores",
+        "places": [
+          "App descriptions",
+          "screenshots",
+          "release notes"
+        ],
+        "placesText": "App descriptions, screenshots, release notes"
+      },
+      {
+        "area": "Software marketplaces",
+        "places": [
+          "Salesforce AppExchange",
+          "Microsoft AppSource",
+          "AWS Marketplace",
+          "partner listings"
+        ],
+        "placesText": "Salesforce AppExchange, Microsoft AppSource, AWS Marketplace, partner listings"
+      },
+      {
+        "area": "Review platforms",
+        "places": [
+          "G2",
+          "Capterra",
+          "Trustpilot",
+          "Gartner Peer Insights",
+          "sector platforms"
+        ],
+        "placesText": "G2, Capterra, Trustpilot, Gartner Peer Insights, sector platforms"
+      },
+      {
+        "area": "Digital signatures",
+        "places": [
+          "DKIM/DMARC-related sender names",
+          "email display names"
+        ],
+        "placesText": "DKIM/DMARC-related sender names, email display names"
+      },
+      {
+        "area": "Domain strategy",
+        "places": [
+          "Campaign URLs",
+          "microsites",
+          "vanity URLs",
+          "redirect pages"
+        ],
+        "placesText": "Campaign URLs, microsites, vanity URLs, redirect pages"
+      },
+      {
+        "area": "Chatbots and AI assistants",
+        "places": [
+          "Approved knowledge base",
+          "brand-safe response style"
+        ],
+        "placesText": "Approved knowledge base, brand-safe response style"
+      },
+      {
+        "area": "Internal AI tools",
+        "places": [
+          "Prompt libraries",
+          "approved brand-language datasets"
+        ],
+        "placesText": "Prompt libraries, approved brand-language datasets"
+      },
+      {
+        "area": "Metadata",
+        "places": [
+          "Document properties",
+          "image alt text",
+          "file naming",
+          "DAM tags"
+        ],
+        "placesText": "Document properties, image alt text, file naming, DAM tags"
+      },
+      {
+        "area": "Analytics naming",
+        "places": [
+          "Campaign taxonomy",
+          "UTMs",
+          "dashboard labels"
+        ],
+        "placesText": "Campaign taxonomy, UTMs, dashboard labels"
+      }
+    ]
+  },
+  {
+    "id": "area-34",
+    "number": 34,
+    "title": "Procurement, finance, and administrative touchpoints",
+    "description": "These are rarely glamorous but often externally visible.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Invoices",
+        "places": [
+          "Invoice templates",
+          "remittance advice",
+          "payment instructions"
+        ],
+        "placesText": "Invoice templates, remittance advice, payment instructions"
+      },
+      {
+        "area": "Purchase orders",
+        "places": [
+          "PO templates",
+          "supplier terms",
+          "automated emails"
+        ],
+        "placesText": "PO templates, supplier terms, automated emails"
+      },
+      {
+        "area": "Supplier onboarding",
+        "places": [
+          "Vendor forms",
+          "supplier portal",
+          "welcome emails"
+        ],
+        "placesText": "Vendor forms, supplier portal, welcome emails"
+      },
+      {
+        "area": "Procurement documents",
+        "places": [
+          "RFPs",
+          "RFQs",
+          "tender documents",
+          "evaluation templates"
+        ],
+        "placesText": "RFPs, RFQs, tender documents, evaluation templates"
+      },
+      {
+        "area": "Finance emails",
+        "places": [
+          "Credit control emails",
+          "payment reminders",
+          "finance helpdesk responses"
+        ],
+        "placesText": "Credit control emails, payment reminders, finance helpdesk responses"
+      },
+      {
+        "area": "Expenses",
+        "places": [
+          "Expense policy",
+          "expense portal copy",
+          "employee guidance"
+        ],
+        "placesText": "Expense policy, expense portal copy, employee guidance"
+      },
+      {
+        "area": "Budgeting",
+        "places": [
+          "Budget templates",
+          "planning packs",
+          "leadership finance decks"
+        ],
+        "placesText": "Budget templates, planning packs, leadership finance decks"
+      },
+      {
+        "area": "Audit materials",
+        "places": [
+          "Auditor presentations",
+          "internal control documents"
+        ],
+        "placesText": "Auditor presentations, internal control documents"
+      },
+      {
+        "area": "Tax documents",
+        "places": [
+          "Public tax strategy",
+          "tax authority correspondence where relevant"
+        ],
+        "placesText": "Public tax strategy, tax authority correspondence where relevant"
+      },
+      {
+        "area": "Insurance",
+        "places": [
+          "Renewal submissions",
+          "broker decks",
+          "risk summaries"
+        ],
+        "placesText": "Renewal submissions, broker decks, risk summaries"
+      },
+      {
+        "area": "Bank materials",
+        "places": [
+          "Facility presentations",
+          "covenant reports",
+          "treasury documentation"
+        ],
+        "placesText": "Facility presentations, covenant reports, treasury documentation"
+      },
+      {
+        "area": "Administrative forms",
+        "places": [
+          "Letter templates",
+          "address change forms",
+          "authorization forms"
+        ],
+        "placesText": "Letter templates, address change forms, authorization forms"
+      }
+    ]
+  },
+  {
+    "id": "area-35",
+    "number": 35,
+    "title": "Corporate responsibility, community, and sponsorship",
+    "description": "These touchpoints often shape reputation outside commercial contexts.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Community programmes",
+        "places": [
+          "Local partnerships",
+          "charity materials",
+          "grant applications"
+        ],
+        "placesText": "Local partnerships, charity materials, grant applications"
+      },
+      {
+        "area": "Sponsorships",
+        "places": [
+          "Event sponsorship",
+          "sports sponsorship",
+          "arts sponsorship"
+        ],
+        "placesText": "Event sponsorship, sports sponsorship, arts sponsorship"
+      },
+      {
+        "area": "Donations",
+        "places": [
+          "Donation letters",
+          "charity partner pages",
+          "impact reports"
+        ],
+        "placesText": "Donation letters, charity partner pages, impact reports"
+      },
+      {
+        "area": "Volunteering",
+        "places": [
+          "Employee volunteering portals",
+          "volunteer T-shirts",
+          "event signage"
+        ],
+        "placesText": "Employee volunteering portals, volunteer T-shirts, event signage"
+      },
+      {
+        "area": "Education programmes",
+        "places": [
+          "School partnerships",
+          "university programmes",
+          "mentoring materials"
+        ],
+        "placesText": "School partnerships, university programmes, mentoring materials"
+      },
+      {
+        "area": "Foundation materials",
+        "places": [
+          "Foundation website",
+          "annual updates",
+          "grant criteria"
+        ],
+        "placesText": "Foundation website, annual updates, grant criteria"
+      },
+      {
+        "area": "Local community relations",
+        "places": [
+          "Resident letters",
+          "public meeting materials",
+          "planning consultations"
+        ],
+        "placesText": "Resident letters, public meeting materials, planning consultations"
+      },
+      {
+        "area": "Social impact reports",
+        "places": [
+          "Case studies",
+          "impact metrics",
+          "beneficiary stories"
+        ],
+        "placesText": "Case studies, impact metrics, beneficiary stories"
+      },
+      {
+        "area": "Public commitments",
+        "places": [
+          "Pledges",
+          "charters",
+          "coalition memberships"
+        ],
+        "placesText": "Pledges, charters, coalition memberships"
+      },
+      {
+        "area": "Cause marketing",
+        "places": [
+          "Campaigns",
+          "partner toolkits",
+          "point-of-sale materials"
+        ],
+        "placesText": "Campaigns, partner toolkits, point-of-sale materials"
+      }
+    ]
+  },
+  {
+    "id": "area-36",
+    "number": 36,
+    "title": "Security, crisis, and sensitive communications",
+    "description": "The brand positioning should not make crisis communications sound promotional, but it should inform posture and tone.",
+    "color": "green",
+    "items": [
+      {
+        "area": "Crisis playbook",
+        "places": [
+          "Message principles",
+          "spokesperson hierarchy",
+          "escalation routes"
+        ],
+        "placesText": "Message principles, spokesperson hierarchy, escalation routes"
+      },
+      {
+        "area": "Holding statements",
+        "places": [
+          "Media statements",
+          "customer statements",
+          "employee statements"
+        ],
+        "placesText": "Media statements, customer statements, employee statements"
+      },
+      {
+        "area": "Incident communications",
+        "places": [
+          "Cyber incidents",
+          "outages",
+          "product issues",
+          "safety events"
+        ],
+        "placesText": "Cyber incidents, outages, product issues, safety events"
+      },
+      {
+        "area": "Regulatory incidents",
+        "places": [
+          "Breach notices",
+          "compliance updates",
+          "regulator correspondence"
+        ],
+        "placesText": "Breach notices, compliance updates, regulator correspondence"
+      },
+      {
+        "area": "Employee incidents",
+        "places": [
+          "Internal statements",
+          "manager scripts",
+          "FAQs"
+        ],
+        "placesText": "Internal statements, manager scripts, FAQs"
+      },
+      {
+        "area": "Customer complaints",
+        "places": [
+          "Apology language",
+          "remediation communications"
+        ],
+        "placesText": "Apology language, remediation communications"
+      },
+      {
+        "area": "Social media crisis",
+        "places": [
+          "Response templates",
+          "escalation guidance",
+          "monitoring terms"
+        ],
+        "placesText": "Response templates, escalation guidance, monitoring terms"
+      },
+      {
+        "area": "Media briefings",
+        "places": [
+          "Background notes",
+          "Q&A",
+          "spokesperson lines"
+        ],
+        "placesText": "Background notes, Q&A, spokesperson lines"
+      },
+      {
+        "area": "Legal-sensitive claims",
+        "places": [
+          "Approved proof points",
+          "substantiation files",
+          "claim limits"
+        ],
+        "placesText": "Approved proof points, substantiation files, claim limits"
+      },
+      {
+        "area": "Business continuity",
+        "places": [
+          "BCP documents",
+          "customer continuity statements",
+          "supplier notices"
+        ],
+        "placesText": "BCP documents, customer continuity statements, supplier notices"
+      }
+    ]
+  },
+  {
+    "id": "area-37",
+    "number": 37,
+    "title": "Awards, rankings, certifications, and reputation platforms",
+    "description": "These are external proof points and should align with the new positioning.",
+    "color": "blue",
+    "items": [
+      {
+        "area": "Award submissions",
+        "places": [
+          "Corporate awards",
+          "innovation awards",
+          "culture awards",
+          "ESG awards"
+        ],
+        "placesText": "Corporate awards, innovation awards, culture awards, ESG awards"
+      },
+      {
+        "area": "Ranking profiles",
+        "places": [
+          "Best employer lists",
+          "industry rankings",
+          "growth rankings"
+        ],
+        "placesText": "Best employer lists, industry rankings, growth rankings"
+      },
+      {
+        "area": "Certification profiles",
+        "places": [
+          "ISO",
+          "sector accreditations",
+          "sustainability certifications"
+        ],
+        "placesText": "ISO, sector accreditations, sustainability certifications"
+      },
+      {
+        "area": "Review platforms",
+        "places": [
+          "Customer reviews",
+          "employer reviews",
+          "software reviews"
+        ],
+        "placesText": "Customer reviews, employer reviews, software reviews"
+      },
+      {
+        "area": "Analyst profiles",
+        "places": [
+          "Gartner",
+          "Forrester",
+          "IDC",
+          "Everest",
+          "Verdantix",
+          "sector analysts"
+        ],
+        "placesText": "Gartner, Forrester, IDC, Everest, Verdantix, sector analysts"
+      },
+      {
+        "area": "Industry directories",
+        "places": [
+          "Member listings",
+          "company descriptions",
+          "category profiles"
+        ],
+        "placesText": "Member listings, company descriptions, category profiles"
+      },
+      {
+        "area": "Case submissions",
+        "places": [
+          "Customer awards",
+          "partner awards",
+          "campaign awards"
+        ],
+        "placesText": "Customer awards, partner awards, campaign awards"
+      },
+      {
+        "area": "Testimonials",
+        "places": [
+          "Customer testimonials",
+          "employee testimonials",
+          "partner quotes"
+        ],
+        "placesText": "Customer testimonials, employee testimonials, partner quotes"
+      },
+      {
+        "area": "Proof libraries",
+        "places": [
+          "Claims substantiation",
+          "metrics",
+          "audited evidence"
+        ],
+        "placesText": "Claims substantiation, metrics, audited evidence"
+      }
+    ]
+  },
+  {
+    "id": "area-38",
+    "number": 38,
+    "title": "Education, training, and enablement",
+    "description": "Positioning needs to be taught, not just announced.",
+    "color": "pink",
+    "items": [
+      {
+        "area": "Brand training",
+        "places": [
+          "Brand narrative module",
+          "tone-of-voice training",
+          "message house training"
+        ],
+        "placesText": "Brand narrative module, tone-of-voice training, message house training"
+      },
+      {
+        "area": "Sales training",
+        "places": [
+          "Pitch training",
+          "objection handling",
+          "value proposition workshops"
+        ],
+        "placesText": "Pitch training, objection handling, value proposition workshops"
+      },
+      {
+        "area": "Manager training",
+        "places": [
+          "Cascade guidance",
+          "team conversation prompts",
+          "culture activation"
+        ],
+        "placesText": "Cascade guidance, team conversation prompts, culture activation"
+      },
+      {
+        "area": "Customer service training",
+        "places": [
+          "Tone",
+          "empathy",
+          "escalation",
+          "response writing"
+        ],
+        "placesText": "Tone, empathy, escalation, response writing"
+      },
+      {
+        "area": "New hire training",
+        "places": [
+          "Brand story",
+          "company strategy",
+          "culture",
+          "customer promise"
+        ],
+        "placesText": "Brand story, company strategy, culture, customer promise"
+      },
+      {
+        "area": "Leadership training",
+        "places": [
+          "Executive narrative",
+          "public speaking",
+          "media training"
+        ],
+        "placesText": "Executive narrative, public speaking, media training"
+      },
+      {
+        "area": "Compliance training",
+        "places": [
+          "Claims guidance",
+          "regulated-language dos and don’ts"
+        ],
+        "placesText": "Claims guidance, regulated-language dos and don’ts"
+      },
+      {
+        "area": "Partner training",
+        "places": [
+          "Channel enablement",
+          "co-branding",
+          "sales narrative"
+        ],
+        "placesText": "Channel enablement, co-branding, sales narrative"
+      },
+      {
+        "area": "Certification",
+        "places": [
+          "Brand certification",
+          "sales certification",
+          "spokesperson approval"
+        ],
+        "placesText": "Brand certification, sales certification, spokesperson approval"
+      },
+      {
+        "area": "Workshops",
+        "places": [
+          "Brand immersion",
+          "writing clinics",
+          "storytelling workshops"
+        ],
+        "placesText": "Brand immersion, writing clinics, storytelling workshops"
+      },
+      {
+        "area": "Toolkits",
+        "places": [
+          "Facilitator guides",
+          "participant workbooks",
+          "exercises"
+        ],
+        "placesText": "Facilitator guides, participant workbooks, exercises"
+      }
+    ]
+  },
+  {
+    "id": "area-39",
+    "number": 39,
+    "title": "Internal rituals, behaviors, and operating cadence",
+    "description": "The strongest positioning rollouts change what the company repeatedly talks about and rewards.",
+    "color": "orange",
+    "items": [
+      {
+        "area": "Meeting rhythms",
+        "places": [
+          "Town halls",
+          "weekly updates",
+          "leadership meetings",
+          "team huddles"
+        ],
+        "placesText": "Town halls, weekly updates, leadership meetings, team huddles"
+      },
+      {
+        "area": "Decision-making",
+        "places": [
+          "Investment criteria",
+          "prioritization frameworks",
+          "product roadmap choices"
+        ],
+        "placesText": "Investment criteria, prioritization frameworks, product roadmap choices"
+      },
+      {
+        "area": "Recognition",
+        "places": [
+          "Award categories",
+          "shout-outs",
+          "values-based recognition"
+        ],
+        "placesText": "Award categories, shout-outs, values-based recognition"
+      },
+      {
+        "area": "Performance",
+        "places": [
+          "Objectives",
+          "KPIs",
+          "leadership behaviors",
+          "competency models"
+        ],
+        "placesText": "Objectives, KPIs, leadership behaviors, competency models"
+      },
+      {
+        "area": "Planning",
+        "places": [
+          "Annual planning",
+          "quarterly business reviews",
+          "strategy reviews"
+        ],
+        "placesText": "Annual planning, quarterly business reviews, strategy reviews"
+      },
+      {
+        "area": "Customer rituals",
+        "places": [
+          "Customer story of the month",
+          "customer immersion sessions"
+        ],
+        "placesText": "Customer story of the month, customer immersion sessions"
+      },
+      {
+        "area": "Innovation rituals",
+        "places": [
+          "Hackathons",
+          "pitch days",
+          "idea challenges"
+        ],
+        "placesText": "Hackathons, pitch days, idea challenges"
+      },
+      {
+        "area": "Culture rituals",
+        "places": [
+          "Founder stories",
+          "heritage moments",
+          "values days"
+        ],
+        "placesText": "Founder stories, heritage moments, values days"
+      },
+      {
+        "area": "Internal storytelling",
+        "places": [
+          "Success stories",
+          "failure stories",
+          "transformation stories"
+        ],
+        "placesText": "Success stories, failure stories, transformation stories"
+      },
+      {
+        "area": "Employee listening",
+        "places": [
+          "Survey questions",
+          "listening circles",
+          "engagement action plans"
+        ],
+        "placesText": "Survey questions, listening circles, engagement action plans"
+      }
+    ]
+  },
+  {
+    "id": "area-40",
+    "number": 40,
+    "title": "Sector-specific or regulated touchpoints",
+    "description": "Depending on the company, the positioning may also appear in specialist materials.",
+    "color": "lav",
+    "items": [
+      {
+        "area": "Financial services",
+        "places": [
+          "Client statements",
+          "advisor scripts",
+          "fund factsheets",
+          "regulatory disclosures",
+          "branch materials"
+        ],
+        "placesText": "Client statements, advisor scripts, fund factsheets, regulatory disclosures, branch materials"
+      },
+      {
+        "area": "Healthcare",
+        "places": [
+          "Patient materials",
+          "clinician education",
+          "consent forms",
+          "medical congresses",
+          "regulated claims"
+        ],
+        "placesText": "Patient materials, clinician education, consent forms, medical congresses, regulated claims"
+      },
+      {
+        "area": "Technology/SaaS",
+        "places": [
+          "Product UI",
+          "developer docs",
+          "API portals",
+          "release notes",
+          "marketplace listings"
+        ],
+        "placesText": "Product UI, developer docs, API portals, release notes, marketplace listings"
+      },
+      {
+        "area": "Manufacturing",
+        "places": [
+          "Technical manuals",
+          "safety sheets",
+          "plant signage",
+          "distributor catalogs"
+        ],
+        "placesText": "Technical manuals, safety sheets, plant signage, distributor catalogs"
+      },
+      {
+        "area": "Energy/utilities",
+        "places": [
+          "Bills",
+          "outage notifications",
+          "community consultations",
+          "regulatory submissions"
+        ],
+        "placesText": "Bills, outage notifications, community consultations, regulatory submissions"
+      },
+      {
+        "area": "Professional services",
+        "places": [
+          "Proposals",
+          "credentials decks",
+          "partner bios",
+          "thought leadership"
+        ],
+        "placesText": "Proposals, credentials decks, partner bios, thought leadership"
+      },
+      {
+        "area": "Retail",
+        "places": [
+          "Store signage",
+          "receipts",
+          "packaging",
+          "loyalty app",
+          "staff scripts"
+        ],
+        "placesText": "Store signage, receipts, packaging, loyalty app, staff scripts"
+      },
+      {
+        "area": "Travel/hospitality",
+        "places": [
+          "Booking journeys",
+          "guest emails",
+          "signage",
+          "menus",
+          "uniforms"
+        ],
+        "placesText": "Booking journeys, guest emails, signage, menus, uniforms"
+      },
+      {
+        "area": "Education",
+        "places": [
+          "Prospectuses",
+          "admissions materials",
+          "alumni comms",
+          "campus signage"
+        ],
+        "placesText": "Prospectuses, admissions materials, alumni comms, campus signage"
+      },
+      {
+        "area": "Nonprofit",
+        "places": [
+          "Donor materials",
+          "campaign appeals",
+          "impact reports",
+          "volunteer packs"
+        ],
+        "placesText": "Donor materials, campaign appeals, impact reports, volunteer packs"
+      },
+      {
+        "area": "Public sector",
+        "places": [
+          "Citizen communications",
+          "consultation materials",
+          "service portals",
+          "statutory notices"
+        ],
+        "placesText": "Citizen communications, consultation materials, service portals, statutory notices"
+      }
+    ]
+  }
+];
+    const cardsEl=document.getElementById('cards'), billGrid=document.getElementById('billGrid'), dropEmpty=document.getElementById('dropEmpty'), billCount=document.getElementById('billCount'), billShell=document.getElementById('billShell'), confirmBtn=document.getElementById('confirm'), summaryList=document.getElementById('summaryList'), summaryMeta=document.getElementById('summaryMeta'), searchInput=document.getElementById('librarySearch'), noResults=document.getElementById('noResults');
+    const itemMap=new Map(inventory.map(item=>[item.id,item]));let draggedId=null, locked=false;
+
+    function escapeHTML(value){return String(value ?? '').replace(/[&<>'"]/g, char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));}
+    function iconNumber(number){return String(number).padStart(2,'0');}
+    function optionList(values){return values.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');}
+    function currentArea(section, areaValue){return section.items.find(item=>item.area===areaValue)||section.items[0];}
+
+    function renderCards(){
+      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Area ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="selected-area" aria-live="polite"></div><div class="field"><label>Area</label><select class="area-select" aria-label="Select bill area for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>Places the positioning can show up</label><select class="place-select" aria-label="Select place for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
+    }
+
+    function updateCardSelections(card){
+      const section=itemMap.get(card.dataset.id);if(!section)return;
+      const areaSelect=card.querySelector('.area-select');
+      const placeSelect=card.querySelector('.place-select');
+      const oldPlace=placeSelect.value;
+      const selected=currentArea(section,areaSelect.value);
+      placeSelect.innerHTML=optionList(selected.places);
+      if(selected.places.includes(oldPlace)) placeSelect.value=oldPlace;
+      card.dataset.section=`Area ${section.number}: ${section.title}`;
+      card.dataset.areaNumber=section.number;
+      card.dataset.title=selected.area;
+      card.dataset.place=placeSelect.value||selected.places[0]||'';
+      card.dataset.desc=section.description;
+      card.querySelector('.selected-area').textContent=selected.area;
+    }
+
+    renderCards();
+    const cards=[...document.querySelectorAll('.card')], cardMap=new Map(cards.map(card=>[card.dataset.id,card]));
+    cards.forEach(card=>{
+      const controls=[...card.querySelectorAll('select')];
+      controls.forEach(control=>{
+        control.addEventListener('change',()=>updateCardSelections(card));
+        control.addEventListener('pointerdown',e=>e.stopPropagation());
+        control.addEventListener('dragstart',e=>e.preventDefault());
+      });
+      updateCardSelections(card);
+    });
+
+    function updateCount(){const total=document.querySelectorAll('.placed-card').length;billCount.textContent=total===1?'1 item selected':`${total} items selected`;confirmBtn.disabled=total===0||locked;dropEmpty.style.display=total?'none':'grid';}
+    function makePlaced(data){const wrap=document.createElement('div');wrap.className='placed-card';wrap.dataset.id=data.id;wrap.dataset.color=data.color;wrap.dataset.title=data.title;wrap.dataset.section=data.section;wrap.dataset.place=data.place;wrap.dataset.areaNumber=data.areaNumber;wrap.innerHTML=`<div class="icon">${iconNumber(data.areaNumber)}</div><div><h3>${escapeHTML(data.title)}</h3><p><strong>${escapeHTML(data.section)}</strong><br><span class="place-chip">${escapeHTML(data.place)}</span></p></div><button class="remove" type="button" aria-label="Remove ${escapeHTML(data.title)}">×</button>`;wrap.querySelector('.remove').addEventListener('click',()=>{if(locked)return;wrap.remove();updateCount();});return wrap;}
+    function addToBill(id){if(locked)return;const card=cardMap.get(id);if(!card)return;updateCardSelections(card);billGrid.appendChild(makePlaced({...card.dataset}));updateCount();}
+
+    cards.forEach(card=>{card.addEventListener('dragstart',e=>{if(locked){e.preventDefault();return;}draggedId=card.dataset.id;card.classList.add('dragging');e.dataTransfer.setData('text/plain',draggedId);e.dataTransfer.effectAllowed='copy';});card.addEventListener('dragend',()=>{card.classList.remove('dragging');draggedId=null;billGrid.classList.remove('over');});});
+    billGrid.addEventListener('dragover',e=>{if(!locked){e.preventDefault();billGrid.classList.add('over');}});
+    billGrid.addEventListener('dragleave',e=>{if(!billGrid.contains(e.relatedTarget))billGrid.classList.remove('over');});
+    billGrid.addEventListener('drop',e=>{e.preventDefault();billGrid.classList.remove('over');addToBill(e.dataTransfer.getData('text/plain')||draggedId);});
+
+    let ghost=null,pointerId=null,pointerCard=null;cards.forEach(card=>{card.addEventListener('pointerdown',e=>{if(locked||e.pointerType==='mouse'||e.target.closest('select'))return;pointerId=card.dataset.id;pointerCard=card;ghost=card.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);moveGhost(e);card.setPointerCapture(e.pointerId);e.preventDefault();});card.addEventListener('pointermove',e=>{if(ghost&&pointerCard===card)moveGhost(e);});card.addEventListener('pointerup',e=>{if(!ghost||pointerCard!==card)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid');if(target)addToBill(pointerId);ghost.remove();ghost=null;pointerId=null;pointerCard=null;billGrid.classList.remove('over');});});
+    function moveGhost(e){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';billGrid.classList.toggle('over',!!document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid'));}
+
+    function buildSummary(){const placed=[...document.querySelectorAll('.placed-card')];summaryList.innerHTML=placed.map(card=>`<li><strong>${escapeHTML(card.dataset.title)}</strong><br>${escapeHTML(card.dataset.place)}<br><span>${escapeHTML(card.dataset.section)}</span></li>`).join('');const areasCovered=[...new Set(placed.map(card=>card.dataset.section))];summaryMeta.textContent=`Total bill items: ${placed.length} • Inventory areas covered: ${areasCovered.length}`;}
+    document.getElementById('reset').addEventListener('click',()=>{locked=false;billShell.classList.remove('locked');document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
+    confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();locked=true;billShell.classList.add('locked');updateCount();});
+
+    function applySearch(){
+      const query=searchInput.value.trim().toLowerCase();let visible=0;
+      cards.forEach(card=>{
+        const section=itemMap.get(card.dataset.id);
+        const haystack=[section.number,section.title,section.description,...section.items.flatMap(item=>[item.area,...item.places])].join(' ').toLowerCase();
+        const show=!query||haystack.includes(query);card.classList.toggle('is-hidden',!show);if(show)visible++;
+      });
+      noResults.classList.toggle('show',visible===0);
+    }
+    searchInput.addEventListener('input',applySearch);
+    updateCount();
+  </script>
+</body>
+</html>
