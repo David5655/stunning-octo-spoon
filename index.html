@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Communications Bill of Items</title>
+  <!-- GitHub Pages ready: single-file static app, no build step required. -->
   <style>
     :root{
       --bg:#f9f9fb;
@@ -33,20 +34,21 @@
         linear-gradient(135deg,#ffffff 0%,#f5f5f7 48%,#eeeeff 100%);
       overflow:auto;
     }
-    .page{min-height:100vh;height:auto;padding:28px;display:flex;flex-direction:column;gap:22px}
+    .page{min-height:100vh;padding:28px;display:flex;flex-direction:column;gap:22px}
     .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:0 0 auto;border:2px solid #000;background:#fff;padding:14px 16px;box-shadow:var(--soft-shadow)}
     .brand{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:-.045em;font-size:24px;text-transform:none}
     .brand-mark{width:48px;height:42px;border-radius:0;background:#000;display:grid;place-items:center;color:white;font-size:15px;box-shadow:none;transform:skew(-8deg);letter-spacing:-.08em}
+    .mccann-mark{width:auto;height:auto;background:transparent;color:#000;transform:none;font-size:38px;line-height:1;font-weight:950;letter-spacing:-.12em;font-family:Arial Black,Impact,Inter,ui-sans-serif,system-ui,sans-serif}
     .meta{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:13px;white-space:nowrap;font-weight:800;flex-wrap:wrap}
     .pill{border:2px solid #000;background:var(--yellow);border-radius:0;padding:9px 13px;box-shadow:3px 3px 0 #000;backdrop-filter:none}
-    .workspace{display:grid;grid-template-columns:minmax(520px,1fr) minmax(420px,500px);gap:26px;align-items:stretch;flex:1;min-height:720px}
-    .stage{border:2px solid #000;background:#fff;border-radius:0;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0;max-height:none}
+    .workspace{display:grid;grid-template-columns:minmax(520px,1fr) minmax(420px,500px);gap:26px;align-items:start;flex:1;min-height:0}
+    .stage{border:2px solid #000;background:#fff;border-radius:0;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0}
     .stage:before{content:"";position:absolute;right:-80px;bottom:-100px;width:300px;height:300px;background:var(--green);border:2px solid #000;transform:rotate(12deg);filter:none;border-radius:0;opacity:.8}
     .stage-copy{position:relative;z-index:1;max-width:720px;flex:0 0 auto}
     .eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;background:var(--green);display:inline-block;padding:6px 8px;border:2px solid #000;box-shadow:3px 3px 0 #000}
     h1{margin:0;font-size:clamp(38px,4.8vw,72px);line-height:.9;letter-spacing:-.075em;max-width:760px;font-weight:950}
     .stage-copy p{margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.45;max-width:680px;font-weight:600}
-    .bill-shell{position:relative;z-index:2;margin-top:22px;background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--soft-shadow);display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+    .bill-shell{position:relative;z-index:2;margin-top:22px;background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--soft-shadow);display:flex;flex-direction:column;min-height:0;overflow:visible}
     .bill-head{background:#000;color:#fff;border-radius:0;padding:22px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:2px solid #000}
     .bill-head .label{font-size:12px;color:#ffd567;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin-bottom:5px}
     .bill-head strong{font-size:34px;line-height:1;letter-spacing:-.05em;display:block;font-weight:950}
@@ -57,7 +59,7 @@
     .confirm{background:var(--blue);color:white;border-color:#000}
     .confirm:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
     .reset:hover,.confirm:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 #000}
-    .bill-grid{padding:16px 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:auto;flex:1;min-height:280px;align-content:start;background:#f9f9fb}
+    .bill-grid{padding:16px 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:visible;min-height:260px;align-content:start;background:#f9f9fb}
     .drop-empty{grid-column:1/-1;min-height:180px;border:2px dashed #000;border-radius:0;background:#fff;display:grid;place-items:center;color:#000;font-size:15px;font-weight:950;text-align:center;padding:18px;transition:.18s ease;box-shadow:4px 4px 0 #000}
     .bill-grid.over .drop-empty,.drop-empty.over{background:var(--yellow);border-color:#000;transform:scale(1.006)}
     .placed-card{min-height:142px;border:2px solid #000;background:white;border-radius:0;display:grid;grid-template-columns:52px 1fr 30px;gap:10px;align-items:start;padding:14px;text-align:left;box-shadow:4px 4px 0 #000}
@@ -67,17 +69,17 @@
     .remove{width:30px;height:30px;border:2px solid #000;border-radius:0;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:#000;font-weight:950}
     .remove:hover{background:#000;color:white}
     .bill-shell.locked .remove{display:none}
-    .bill-shell.locked .bill-grid{opacity:.96}
+    .bill-shell.locked .bill-grid{display:none}
     .locked-banner{display:none;margin-left:auto;font-size:12px;font-weight:950;border:2px solid #000;border-radius:0;padding:8px 11px;color:#000;background:var(--green);box-shadow:3px 3px 0 #fff}
     .bill-shell.locked .locked-banner{display:inline-flex}
-    .library{background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:hidden;min-height:0;max-height:none}
+    .library{background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:visible;min-height:0}
     .library-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
     .library h2{font-size:34px;letter-spacing:-.07em;margin:0;font-weight:950}
     .library small{color:var(--muted);line-height:1.35;display:block;margin-top:4px;font-weight:700}
     .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .search{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:12px 13px;font-weight:850;outline:none;box-shadow:3px 3px 0 #000}
     .search:focus{box-shadow:0 0 0 4px var(--yellow),3px 3px 0 #000}
-    .cards{display:flex;flex-direction:column;gap:14px;overflow:auto;padding:2px 8px 8px 2px;min-height:360px}
+    .cards{display:flex;flex-direction:column;gap:14px;overflow:visible;padding:2px 8px 8px 2px;min-height:360px}
     .card{border:2px solid #000;background:white;border-radius:0;padding:16px;cursor:grab;display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:start;box-shadow:4px 4px 0 #000;transition:.18s ease;user-select:none}
     .card:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 #000}
     .card.dragging{opacity:.45;cursor:grabbing}
@@ -92,9 +94,14 @@
     .place-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:7px;border:2px solid #000;background:var(--yellow);padding:4px 7px;font-size:11px;font-weight:950;line-height:1.15;box-shadow:2px 2px 0 #000}
     .summary-panel{display:none;border-top:2px solid #000;background:#fff;padding:16px 18px}
     .bill-shell.locked .summary-panel{display:block}
-    .summary-panel h3{font-size:18px;letter-spacing:-.04em;margin:0 0 10px;font-weight:950}
-    .summary-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
-    .summary-list li{font-size:12px;line-height:1.35;font-weight:800;border:2px solid #000;padding:8px;background:#f9f9fb}
+    .summary-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+    .summary-panel h3{font-size:18px;letter-spacing:-.04em;margin:0;font-weight:950}
+    .download-list{border:2px solid #000;background:var(--yellow);border-radius:0;padding:11px 15px;cursor:pointer;font-weight:950;box-shadow:4px 4px 0 #000}
+    .download-list:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #000}
+    .summary-table{width:100%;border-collapse:collapse;background:#fff;border:2px solid #000}
+    .summary-table th{background:#000;color:#fff;text-align:left;text-transform:uppercase;letter-spacing:.12em;font-size:11px;padding:12px;border:2px solid #000}
+    .summary-table td{vertical-align:top;font-size:13px;line-height:1.35;font-weight:850;padding:12px;border:2px solid #000}
+    .summary-table small{display:block;margin-top:4px;color:var(--muted);font-weight:850}
     .summary-meta{margin-top:12px;font-size:12px;font-weight:900;color:#000}
     .card[data-color="blue"] .icon,.placed-card[data-color="blue"] .icon{background:var(--blue);color:white}
     .card[data-color="pink"] .icon,.placed-card[data-color="pink"] .icon{background:var(--pink);color:#000}
@@ -105,27 +112,27 @@
     .card.is-hidden{display:none}
     .no-results{display:none;border:2px dashed #000;padding:16px;font-weight:950;background:#fff;box-shadow:4px 4px 0 #000;text-align:center}
     .no-results.show{display:block}
-    @media(max-width:980px){body{overflow:auto}.page{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr}.library{order:2;max-height:70vh}.stage{min-height:680px}.bill-grid{grid-template-columns:1fr}}
-    @media(max-width:520px){.page{padding:14px}.topbar{align-items:flex-start;flex-direction:column}.stage,.library{padding:16px}.meta{white-space:normal;flex-wrap:wrap}.bill-head{align-items:flex-start;flex-direction:column}.bill-grid{padding:14px}.workspace{gap:16px}.summary-list{grid-template-columns:1fr}}
+    @media(max-width:980px){body{overflow:auto}.page{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr}.library{order:2;max-height:none}.stage{min-height:auto}.bill-grid{grid-template-columns:1fr}}
+    @media(max-width:520px){.page{padding:14px}.topbar{align-items:flex-start;flex-direction:column}.stage,.library{padding:16px}.meta{white-space:normal;flex-wrap:wrap}.bill-head{align-items:flex-start;flex-direction:column}.bill-grid{padding:14px}.workspace{gap:16px}.summary-title-row{align-items:flex-start;flex-direction:column}.summary-table th,.summary-table td{font-size:12px;padding:10px}}
   </style>
 </head>
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark">CBI</div><span>Communications Bill of Items</span></div>
-      <div class="meta"><span class="pill">40 inventory areas</span><span class="pill">Select area + place</span><span class="pill">Drag from right to left</span></div>
+      <div class="brand"><div class="brand-mark mccann-mark" aria-label="McCann">McCANN</div><span>Communications Bill of Items</span></div>
+      <div class="meta"><span class="pill">40 inventory areas</span><span class="pill">Select area + create</span><span class="pill">Drag from right to left</span></div>
     </header>
     <section class="workspace" aria-label="Interactive communications bill of items builder">
       <div class="stage">
-        <div class="stage-copy"><div class="eyebrow">Bill of items canvas</div><h1>Build the communications rollout bill.</h1><p>Select an area inside each inventory card, then choose the exact place where the positioning can show up. Drag the configured card into the canvas to assemble a communications bill of items.</p></div>
+        <div class="stage-copy"><div class="eyebrow">Bill of items canvas</div><h1>Build the communications rollout bill.</h1><p>Select an area inside each inventory card, then choose exactly what to create. Drag the configured card into the canvas to assemble a communications bill of items.</p></div>
         <div class="bill-shell" id="billShell">
           <div class="bill-head"><div><div class="label">Your bill</div><strong>Selected items</strong></div><div class="bill-count" id="billCount">0 items selected</div><div class="locked-banner">Bill locked</div></div>
           <div class="bill-actions"><span class="helper">Drop configured cards anywhere inside the canvas.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm bill</button></div></div>
-          <div class="summary-panel" id="summaryPanel" aria-live="polite"><h3>Confirmed communications bill</h3><ul class="summary-list" id="summaryList"></ul><div class="summary-meta" id="summaryMeta"></div></div>
+          <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed communications bill</h3><button class="download-list" id="downloadList" type="button">Download list</button></div><table class="summary-table" aria-label="Confirmed communications bill"><thead><tr><th>Areas</th><th>What to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
           <div class="bill-grid" id="billGrid" aria-label="Drop zone"><div class="drop-empty" id="dropEmpty">Drop selected communication items here</div></div>
         </div>
       </div>
-      <aside class="library" aria-label="Communications bill inventory library"><div class="library-head"><div><h2>Inventory areas</h2><small>Forty rollout areas from the source inventory. Change the Area dropdown to refresh the available places.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search inventory areas, bill areas, or places" aria-label="Search inventory library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching inventory cards</div></aside>
+      <aside class="library" aria-label="Communications bill inventory library"><div class="library-head"><div><h2>Inventory areas</h2><small>Forty rollout areas from the source inventory. Change the Area dropdown to refresh what to create.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search inventory areas, bill areas, or what to create" aria-label="Search inventory library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching inventory cards</div></aside>
     </section>
   </main>
   <script>
@@ -5341,7 +5348,7 @@
     function currentArea(section, areaValue){return section.items.find(item=>item.area===areaValue)||section.items[0];}
 
     function renderCards(){
-      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Area ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="selected-area" aria-live="polite"></div><div class="field"><label>Area</label><select class="area-select" aria-label="Select bill area for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>Places the positioning can show up</label><select class="place-select" aria-label="Select place for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
+      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Area ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="selected-area" aria-live="polite"></div><div class="field"><label>Area</label><select class="area-select" aria-label="Select bill area for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>What to create</label><select class="place-select" aria-label="Select place for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
     }
 
     function updateCardSelections(card){
@@ -5384,9 +5391,12 @@
     let ghost=null,pointerId=null,pointerCard=null;cards.forEach(card=>{card.addEventListener('pointerdown',e=>{if(locked||e.pointerType==='mouse'||e.target.closest('select'))return;pointerId=card.dataset.id;pointerCard=card;ghost=card.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);moveGhost(e);card.setPointerCapture(e.pointerId);e.preventDefault();});card.addEventListener('pointermove',e=>{if(ghost&&pointerCard===card)moveGhost(e);});card.addEventListener('pointerup',e=>{if(!ghost||pointerCard!==card)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid');if(target)addToBill(pointerId);ghost.remove();ghost=null;pointerId=null;pointerCard=null;billGrid.classList.remove('over');});});
     function moveGhost(e){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';billGrid.classList.toggle('over',!!document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid'));}
 
-    function buildSummary(){const placed=[...document.querySelectorAll('.placed-card')];summaryList.innerHTML=placed.map(card=>`<li><strong>${escapeHTML(card.dataset.title)}</strong><br>${escapeHTML(card.dataset.place)}<br><span>${escapeHTML(card.dataset.section)}</span></li>`).join('');const areasCovered=[...new Set(placed.map(card=>card.dataset.section))];summaryMeta.textContent=`Total bill items: ${placed.length} • Inventory areas covered: ${areasCovered.length}`;}
+    function buildSummary(){const placed=[...document.querySelectorAll('.placed-card')];summaryList.innerHTML=placed.map((card,index)=>`<tr><td><strong>${index+1}. ${escapeHTML(card.dataset.title)}</strong><small>${escapeHTML(card.dataset.section)}</small></td><td>${escapeHTML(card.dataset.place)}</td></tr>`).join('');const areasCovered=[...new Set(placed.map(card=>card.dataset.section))];summaryMeta.textContent=`Total bill items: ${placed.length} • Inventory areas covered: ${areasCovered.length}`;}
     document.getElementById('reset').addEventListener('click',()=>{locked=false;billShell.classList.remove('locked');document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
     confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();locked=true;billShell.classList.add('locked');updateCount();});
+    function csvEscape(value){return '"' + String(value ?? '').replaceAll('"','""') + '"';}
+    function downloadConfirmedList(){const placed=[...document.querySelectorAll('.placed-card')];if(!placed.length)return;const rows=[['Number','Area','Inventory area','What to create'],...placed.map((card,index)=>[index+1,card.dataset.title,card.dataset.section,card.dataset.place])];const csv=rows.map(row=>row.map(csvEscape).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='communications-bill-of-items.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}
+    document.getElementById('downloadList').addEventListener('click',downloadConfirmedList);
 
     function applySearch(){
       const query=searchInput.value.trim().toLowerCase();let visible=0;
