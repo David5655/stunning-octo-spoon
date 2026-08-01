@@ -129,7 +129,7 @@
         <div class="bill-shell" id="billShell">
           <div class="bill-head"><div><div class="label">Your bill</div><strong>Selected items</strong></div><div class="bill-count" id="billCount">0 items selected</div><div class="locked-banner">Bill locked</div></div>
           <div class="bill-actions"><span class="helper">Drop configured cards anywhere inside the canvas.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm bill</button></div></div>
-          <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed communications bill</h3><button class="download-list" id="downloadList" type="button">Download list</button></div><table class="summary-table" aria-label="Confirmed communications bill"><thead><tr><th>Areas</th><th>What to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
+          <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed communications bill</h3><button class="download-list" id="downloadList" type="button">Download PDF</button></div><table class="summary-table" aria-label="Confirmed communications bill"><thead><tr><th>Areas</th><th>What to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
           <div class="bill-grid" id="billGrid" aria-label="Drop zone"><div class="drop-empty" id="dropEmpty">Drop selected communication items here</div></div>
         </div>
       </div>
@@ -5395,9 +5395,74 @@
     function buildSummary(){const placed=[...document.querySelectorAll('.placed-card')];summaryList.innerHTML=placed.map((card,index)=>`<tr><td><strong>${index+1}. ${escapeHTML(card.dataset.title)}</strong><small>${escapeHTML(card.dataset.section)}</small></td><td>${escapeHTML(card.dataset.place)}</td></tr>`).join('');const areasCovered=[...new Set(placed.map(card=>card.dataset.section))];summaryMeta.textContent=`Total bill items: ${placed.length} • Inventory areas covered: ${areasCovered.length}`;}
     document.getElementById('reset').addEventListener('click',()=>{locked=false;billShell.classList.remove('locked');document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
     confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();locked=true;billShell.classList.add('locked');updateCount();});
-    function csvEscape(value){return '"' + String(value ?? '').replaceAll('"','""') + '"';}
-    function downloadConfirmedList(){const placed=[...document.querySelectorAll('.placed-card')];if(!placed.length)return;const rows=[['Number','Area','Inventory area','What to create'],...placed.map((card,index)=>[index+1,card.dataset.title,card.dataset.section,card.dataset.place])];const csv=rows.map(row=>row.map(csvEscape).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='communications-bill-of-items.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}
-    document.getElementById('downloadList').addEventListener('click',downloadConfirmedList);
+    function pdfASCII(value){
+      return String(value ?? '').normalize('NFKD')
+        .replace(/[\u2018\u2019]/g,"'")
+        .replace(/[\u201c\u201d]/g,'"')
+        .replace(/[\u2013\u2014]/g,'-')
+        .replace(/\u2022/g,'*')
+        .replace(/[^\x20-\x7e]/g,'');
+    }
+    function pdfEscape(value){return pdfASCII(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+    function wrapPDFText(value,maxLength){
+      const words=pdfASCII(value).trim().split(/\s+/).filter(Boolean),lines=[];let line='';
+      words.forEach(word=>{const next=line?line+' '+word:word;if(next.length<=maxLength){line=next;}else{if(line)lines.push(line);line=word;}});
+      if(line)lines.push(line);return lines.length?lines:[''];
+    }
+    function pdfText(text,x,y,size,font){return 'BT /'+font+' '+size+' Tf '+x+' '+y+' Td ('+pdfEscape(text)+') Tj ET\n';}
+    function buildBillPDF(placed){
+      const pages=[];let commands='',y=0;
+      function startPage(pageNumber){
+        commands=pdfText('Communications Bill of Items',48,795,18,'F2');
+        commands+=pdfText('Confirmed bill | '+placed.length+' items | '+new Date().toLocaleDateString('en-GB'),48,773,9,'F1');
+        commands+='0.7 G 48 756 m 547 756 l S 0 G\n';
+        commands+=pdfText('Page '+pageNumber,500,28,8,'F1');
+        y=730;
+      }
+      function finishPage(){pages.push(commands);}
+      startPage(1);
+      placed.forEach((card,index)=>{
+        const blocks=[
+          {lines:wrapPDFText((index+1)+'. '+card.dataset.title,76),size:11,font:'F2'},
+          {lines:wrapPDFText(card.dataset.section,88),size:9,font:'F1'},
+          {lines:wrapPDFText('What to create: '+card.dataset.place,88),size:10,font:'F1'}
+        ];
+        const lineCount=blocks.reduce((total,block)=>total+block.lines.length,0);
+        const requiredHeight=lineCount*14+18;
+        if(y-requiredHeight<52){finishPage();startPage(pages.length+1);}
+        commands+='0.88 G 48 '+(y+7)+' m 547 '+(y+7)+' l S 0 G\n';
+        blocks.forEach(block=>{block.lines.forEach(line=>{commands+=pdfText(line,48,y,block.size,block.font);y-=14;});});
+        y-=10;
+      });
+      finishPage();
+
+      const fontRegularId=3+pages.length*2,fontBoldId=fontRegularId+1;
+      const objects=[];
+      objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+      objects[2]='<< /Type /Pages /Kids ['+pages.map((page,index)=>(3+index*2)+' 0 R').join(' ')+'] /Count '+pages.length+' >>';
+      pages.forEach((stream,index)=>{
+        const pageId=3+index*2,contentId=pageId+1;
+        objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+fontRegularId+' 0 R /F2 '+fontBoldId+' 0 R >> >> /Contents '+contentId+' 0 R >>';
+        objects[contentId]='<< /Length '+new TextEncoder().encode(stream).length+' >>\nstream\n'+stream+'endstream';
+      });
+      objects[fontRegularId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+      objects[fontBoldId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+
+      let pdf='%PDF-1.4\n%1234\n';const offsets=[0],encoder=new TextEncoder();
+      for(let id=1;id<objects.length;id++){offsets[id]=encoder.encode(pdf).length;pdf+=id+' 0 obj\n'+objects[id]+'\nendobj\n';}
+      const xrefOffset=encoder.encode(pdf).length;
+      pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+      for(let id=1;id<objects.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';
+      pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xrefOffset+'\n%%EOF';
+      return new Blob([encoder.encode(pdf)],{type:'application/pdf'});
+    }
+    function downloadConfirmedPDF(){
+      const placed=[...document.querySelectorAll('.placed-card')];if(!placed.length)return;
+      const blob=buildBillPDF(placed),url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='communications-bill-of-items.pdf';document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    document.getElementById('downloadList').addEventListener('click',downloadConfirmedPDF);
 
     function applySearch(){
       const query=searchInput.value.trim().toLowerCase();let visible=0;
