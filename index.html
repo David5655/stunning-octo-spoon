@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Communications Bill of Items</title>
+  <title>Brand Asset Planner</title>
   <!-- GitHub Pages ready: single-file static app, no build step required. -->
   <style>
     :root{
@@ -86,7 +86,6 @@
     .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.04em;font-weight:950}
     .card p{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 10px;font-weight:650}
     .dept{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:950;margin-bottom:5px}
-    .selected-area{font-size:12px;font-weight:950;line-height:1.25;margin:0 0 8px;color:#000;background:var(--yellow);border:2px solid #000;display:inline-block;padding:5px 7px;box-shadow:2px 2px 0 #000}
     .field{margin-top:10px}
     .field label{display:block;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.12em;font-weight:950;margin:0 0 6px;color:#000}
     .area-select,.place-select{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:10px 11px;font-weight:850;color:#000;outline:none}
@@ -153,20 +152,20 @@
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark mccann-mark" aria-label="McCann">McCANN</div><span>Communications Bill of Items</span></div>
-      <div class="meta"><span class="pill">31 inventory areas</span><span class="pill">Select area + create</span><span class="pill">Drag from right to left</span></div>
+      <div class="brand"><div class="brand-mark mccann-mark" aria-label="McCann">McCANN</div><span>Brand Asset Planner</span></div>
+      <div class="meta"><span class="pill">31 asset categories</span><span class="pill">Choose assets</span><span class="pill">Drag into your plan</span></div>
     </header>
-    <section class="workspace" aria-label="Interactive communications bill of items builder">
+    <section class="workspace" aria-label="Brand asset planning workspace">
       <div class="stage">
-        <div class="stage-copy"><div class="eyebrow">Bill of items canvas</div><h1>Build the communications rollout bill.</h1><p>Select an area inside each inventory card, then choose exactly what to create. Drag the configured card into the canvas to assemble a communications bill of items.</p></div>
+        <div class="stage-copy"><div class="eyebrow">Planning canvas</div><h1>Build your brand asset plan.</h1><p>Choose the assets you need for a campaign, launch or project. Drag each selection into your plan, then confirm and download it as a PDF to brief your team.</p></div>
         <div class="bill-shell" id="billShell">
-          <div class="bill-head"><div><div class="label">Your bill</div><strong>Selected items</strong></div><div class="bill-count" id="billCount">0 items selected</div><div class="locked-banner">Bill locked</div></div>
-          <div class="bill-actions"><span class="helper">Drop configured cards anywhere inside the canvas.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm bill</button></div></div>
-          <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed communications bill</h3><button class="download-list" id="downloadList" type="button">Download PDF</button></div><table class="summary-table" aria-label="Confirmed communications bill"><thead><tr><th>Areas</th><th>What to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
-          <div class="bill-grid" id="billGrid" aria-label="Drop zone"><div class="drop-empty" id="dropEmpty">Drop selected communication items here</div></div>
+          <div class="bill-head"><div><div class="label">Your plan</div><strong>Selected assets</strong></div><div class="bill-count" id="billCount">0 assets selected</div><div class="locked-banner">Plan confirmed</div></div>
+          <div class="bill-actions"><span class="helper">Drag selected assets here to build your plan.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm plan</button></div></div>
+          <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed asset plan</h3><button class="download-list" id="downloadList" type="button">Download PDF</button></div><table class="summary-table" aria-label="Confirmed asset plan"><thead><tr><th>Asset group or platform</th><th>Asset to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
+          <div class="bill-grid" id="billGrid" aria-label="Asset plan drop zone"><div class="drop-empty" id="dropEmpty">Drop your first asset here</div></div>
         </div>
       </div>
-      <aside class="library" aria-label="Communications bill inventory library"><div class="library-head"><div><h2>Inventory areas</h2><small>31 categories from the communications asset repository. Change the Area dropdown to refresh what to create.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search inventory areas, bill areas, or what to create" aria-label="Search inventory library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching inventory cards</div></aside>
+      <aside class="library" aria-label="Brand asset library"><div class="library-head"><div><h2>Asset library</h2><small>Choose an asset group or platform, then select the asset or ad format you need.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search assets, categories or platforms" aria-label="Search asset library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching assets</div></aside>
     </section>
   </main>
   <script>
@@ -1546,7 +1545,7 @@
         "id": "area-31",
         "number": 31,
         "title": "Digital marketing and advertising specifications",
-        "description": "Choose a platform and ad format to add its production and upload specs to your bill.",
+        "description": "Choose a platform and ad format to include its production and upload specs in your plan.",
         "color": "green",
         "items": [
           {
@@ -1863,7 +1862,7 @@
     function currentArea(section, areaValue){return section.items.find(item=>item.area===areaValue)||section.items[0];}
 
     function renderCards(){
-      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Area ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="selected-area" aria-live="polite"></div><div class="field"><label>${section.number===31?"Platform":"Area"}</label><select class="area-select" aria-label="Select ${section.number===31?"platform":"bill area"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${section.number===31?"Ad format":"What to create"}</label><select class="place-select" aria-label="Select ${section.number===31?"ad format":"place"} for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
+      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Category ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="field"><label>${section.number===31?"Platform":"Asset group"}</label><select class="area-select" aria-label="Select ${section.number===31?"platform":"asset group"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${section.number===31?"Ad format":"Asset"}</label><select class="place-select" aria-label="Select ${section.number===31?"ad format":"asset"} for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
     }
 
     function updateCardSelections(card){
@@ -1874,13 +1873,12 @@
       const selected=currentArea(section,areaSelect.value);
       placeSelect.innerHTML=optionList(selected.places);
       if(selected.places.includes(oldPlace)) placeSelect.value=oldPlace;
-      card.dataset.section=`Area ${section.number}: ${section.title}`;
+      card.dataset.section=`Category ${section.number}: ${section.title}`;
       card.dataset.areaNumber=section.number;
       card.dataset.title=selected.area;
       card.dataset.place=placeSelect.value||selected.places[0]||'';
       card.dataset.specs=selected.specs?.[card.dataset.place]??'';
       card.dataset.desc=section.description;
-      card.querySelector('.selected-area').textContent=selected.area;
     }
 
     renderCards();
@@ -1895,7 +1893,7 @@
       updateCardSelections(card);
     });
 
-    function updateCount(){const total=document.querySelectorAll('.placed-card').length;billCount.textContent=total===1?'1 item selected':`${total} items selected`;confirmBtn.disabled=total===0||locked;dropEmpty.style.display=total?'none':'grid';}
+    function updateCount(){const total=document.querySelectorAll('.placed-card').length;billCount.textContent=total===1?'1 asset selected':`${total} assets selected`;confirmBtn.disabled=total===0||locked;dropEmpty.style.display=total?'none':'grid';}
     function makePlaced(data){const wrap=document.createElement('div');wrap.className='placed-card';wrap.dataset.id=data.id;wrap.dataset.color=data.color;wrap.dataset.title=data.title;wrap.dataset.section=data.section;wrap.dataset.place=data.place;wrap.dataset.specs=data.specs;wrap.dataset.areaNumber=data.areaNumber;wrap.innerHTML=`<div class="icon">${iconNumber(data.areaNumber)}</div><div><h3>${escapeHTML(data.title)}</h3><p><strong>${escapeHTML(data.section)}</strong><br><span class="place-chip">${escapeHTML(data.place)}</span></p></div><button class="remove" type="button" aria-label="Remove ${escapeHTML(data.title)}">×</button>`;wrap.querySelector('.remove').addEventListener('click',()=>{if(locked)return;wrap.remove();updateCount();});return wrap;}
     function addToBill(id){if(locked)return;const card=cardMap.get(id);if(!card)return;updateCardSelections(card);billGrid.appendChild(makePlaced({...card.dataset}));updateCount();}
 
@@ -1917,7 +1915,7 @@
         return `<tr><td><strong>${index+1}. ${escapeHTML(title)}</strong><small>${escapeHTML(section)}</small></td><td>${escapeHTML(place)}${productionSpecs}</td></tr>`;
       }).join('');
       const areasCovered=new Set(placed.map(card=>card.dataset.section));
-      summaryMeta.textContent=`Total bill items: ${placed.length} • Inventory areas covered: ${areasCovered.size}`;
+      summaryMeta.textContent=`Assets selected: ${placed.length} • Categories covered: ${areasCovered.size}`;
     }
     document.getElementById('reset').addEventListener('click',()=>{locked=false;billShell.classList.remove('locked');document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
     confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();locked=true;billShell.classList.add('locked');updateCount();});
@@ -1971,10 +1969,10 @@
 
       function startPage(){
         const firstPage=pages.length===0;
-        commands=ink+' rg\n'+pdfText('Communications Bill of Items',left,firstPage?765:786,firstPage?25:14,'F2');
+        commands=ink+' rg\n'+pdfText('Brand Asset Planner',left,firstPage?765:786,firstPage?25:14,'F2');
         if(firstPage){
-          const count=placed.length+' '+(placed.length===1?'item':'items');
-          commands+=muted+' rg\n'+pdfText('Confirmed bill  |  '+count+'  |  '+date,left,741,10,'F1');
+          const count=placed.length+' '+(placed.length===1?'asset':'assets');
+          commands+=muted+' rg\n'+pdfText('Confirmed asset plan  |  '+count+'  |  '+date,left,741,10,'F1');
         }
         commands+=pdfRule(left,right,firstPage?723:773,firstPage?2:1,'1 0.835 0.404');
         cursor=firstPage?700:752;
@@ -2049,7 +2047,7 @@
     function downloadConfirmedPDF(){
       const placed=[...document.querySelectorAll('.placed-card')];if(!placed.length)return;
       const blob=buildBillPDF(placed),url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download='communications-bill-of-items.pdf';document.body.appendChild(link);link.click();link.remove();
+      link.href=url;link.download='brand-asset-planner.pdf';document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     document.getElementById('downloadList').addEventListener('click',downloadConfirmedPDF);
