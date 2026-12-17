@@ -1936,40 +1936,95 @@
       return pdfASCII(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')
         .replace(/\u00b1/g,'\\261').replace(/\u00d7/g,'\\327');
     }
-    function wrapPDFText(value,maxLength){
-      const words=pdfASCII(value).trim().split(/\s+/).filter(Boolean),lines=[];let line='';
-      words.forEach(word=>{const next=line?line+' '+word:word;if(next.length<=maxLength){line=next;}else{if(line)lines.push(line);line=word;}});
-      if(line)lines.push(line);return lines.length?lines:[''];
+    // Standard Helvetica glyph widths in PDF units, in ASCII order (space through tilde).
+    const pdfWidths={
+      F1: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
+      F2: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]
+    };
+    function wrapPDFText(value,maxWidth,size,font){
+      const words=pdfASCII(value).trim().split(/\s+/).filter(Boolean);
+      const widths=pdfWidths[font], limit=maxWidth*1000/size;
+      const lines=[];
+      let line='', lineWidth=0;
+      for(const word of words){
+        const wordWidth=[...word].reduce((width,char)=>width+(widths[char.charCodeAt(0)-32]??584),0);
+        if(line && lineWidth+widths[0]+wordWidth>limit){
+          lines.push(line);
+          line='';
+          lineWidth=0;
+        }
+        lineWidth+=(line?widths[0]:0)+wordWidth;
+        line+=(line?' ':'')+word;
+      }
+      if(line) lines.push(line);
+      return lines;
     }
     function pdfText(text,x,y,size,font){return 'BT /'+font+' '+size+' Tf '+x+' '+y+' Td ('+pdfEscape(text)+') Tj ET\n';}
+    function pdfRule(x1,x2,y,width,color){
+      return 'q '+color+' RG '+width+' w '+x1+' '+y+' m '+x2+' '+y+' l S Q\n';
+    }
     function buildBillPDF(placed){
-      const pages=[];let commands='',y=0;
-      function startPage(pageNumber){
-        commands=pdfText('Communications Bill of Items',48,795,18,'F2');
-        commands+=pdfText('Confirmed bill | '+placed.length+' items | '+new Date().toLocaleDateString('en-GB'),48,773,9,'F1');
-        commands+='0.7 G 48 756 m 547 756 l S 0 G\n';
-        commands+=pdfText('Page '+pageNumber,500,28,8,'F1');
-        y=730;
-      }
-      function finishPage(){pages.push(commands);}
-      startPage(1);
-      placed.forEach((card,index)=>{
-        const blocks=[
-          {lines:wrapPDFText((index+1)+'. '+card.dataset.title,76),size:11,font:'F2'},
-          {lines:wrapPDFText(card.dataset.section,88),size:9,font:'F1'},
-          {lines:wrapPDFText('What to create: '+card.dataset.place,88),size:10,font:'F1'}
-        ];
-        if(card.dataset.specs){
-          blocks.push({lines:wrapPDFText('Production and upload specs: '+card.dataset.specs,88),size:9,font:'F1'});
+      const pages=[], left=48, right=547, textX=83, bottom=59, gap=24;
+      const ink='0.08 0.09 0.11', muted='0.32 0.36 0.41';
+      const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+      let commands='', cursor=0, firstItem=true;
+
+      function startPage(){
+        const firstPage=pages.length===0;
+        commands=ink+' rg\n'+pdfText('Communications Bill of Items',left,firstPage?765:786,firstPage?25:14,'F2');
+        if(firstPage){
+          const count=placed.length+' '+(placed.length===1?'item':'items');
+          commands+=muted+' rg\n'+pdfText('Confirmed bill  |  '+count+'  |  '+date,left,741,10,'F1');
         }
-        const lineCount=blocks.reduce((total,block)=>total+block.lines.length,0);
-        const requiredHeight=lineCount*14+18;
-        if(y-requiredHeight<52){finishPage();startPage(pages.length+1);}
-        commands+='0.88 G 48 '+(y+7)+' m 547 '+(y+7)+' l S 0 G\n';
-        blocks.forEach(block=>{block.lines.forEach(line=>{commands+=pdfText(line,48,y,block.size,block.font);y-=14;});});
-        y-=10;
+        commands+=pdfRule(left,right,firstPage?723:773,firstPage?2:1,'1 0.835 0.404');
+        cursor=firstPage?700:752;
+        firstItem=true;
+      }
+
+      function appendItem(card,index){
+        const {title,section,place,specs}=card.dataset;
+        const heading=specs?title+' - '+place:place;
+        const context=specs?section:section+'  /  '+title;
+        const width=right-textX;
+        const blocks=[
+          {lines:wrapPDFText(heading,width,14,'F2'),size:14,leading:18,font:'F2',color:ink,spaceBefore:0},
+          {lines:wrapPDFText(context,width,9,'F1'),size:9,leading:13,font:'F1',color:muted,spaceBefore:2}
+        ];
+        if(specs){
+          blocks.push(
+            {lines:['Production specs'],size:9,leading:12,font:'F2',color:ink,spaceBefore:6},
+            {lines:wrapPDFText(specs,width,10,'F1'),size:10,leading:14,font:'F1',color:ink,spaceBefore:0}
+          );
+        }
+
+        const height=blocks.reduce((total,block)=>total+block.spaceBefore+block.leading*block.lines.length,0);
+        if(!firstItem && cursor-gap-height<bottom){
+          pages.push(commands);
+          startPage();
+        }
+        if(!firstItem){
+          commands+=pdfRule(textX,right,cursor-gap/2,0.5,'0.80 0.82 0.85');
+          cursor-=gap;
+        }
+
+        commands+=muted+' rg\n'+pdfText(String(index+1).padStart(2,'0'),left,cursor-14,10,'F2');
+        for(const {lines,size,leading,font,color,spaceBefore} of blocks){
+          cursor-=spaceBefore;
+          commands+=color+' rg\n';
+          for(const line of lines){
+            commands+=pdfText(line,textX,cursor-size,size,font);
+            cursor-=leading;
+          }
+        }
+        firstItem=false;
+      }
+
+      startPage();
+      placed.forEach(appendItem);
+      pages.push(commands);
+      pages.forEach((page,index)=>{
+        pages[index]=page+muted+' rg\n'+pdfText('Page '+(index+1)+' of '+pages.length,left,30,8,'F1');
       });
-      finishPage();
 
       const fontRegularId=3+pages.length*2,fontBoldId=fontRegularId+1;
       const objects=[];
