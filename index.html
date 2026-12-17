@@ -6,6 +6,8 @@
   <title>Brand Asset Planner</title>
   <!-- GitHub Pages ready: single-file static app, no build step required. -->
   <style>
+    @font-face{font-family:"Instrument Sans";src:url("fonts/InstrumentSans-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+    @font-face{font-family:"Instrument Sans";src:url("fonts/InstrumentSans-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
     :root{
       --bg:#f9f9fb;
       --ink:#000000;
@@ -22,7 +24,7 @@
       --shadow:10px 10px 0 #000;
       --soft-shadow:6px 6px 0 #000;
       --radius:18px;
-      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      font-family:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
     *{box-sizing:border-box}
     html,body{min-height:100%}
@@ -36,72 +38,82 @@
     }
     .page{min-height:100vh;padding:28px;display:flex;flex-direction:column;gap:22px}
     .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:0 0 auto;border:2px solid #000;background:#fff;padding:14px 16px;box-shadow:var(--soft-shadow)}
-    .brand{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:-.045em;font-size:24px;text-transform:none}
+    .brand{display:flex;align-items:center;gap:14px;font-weight:700;letter-spacing:-.045em;font-size:24px;text-transform:none}
     .brand-mark{width:48px;height:42px;border-radius:0;background:#000;display:grid;place-items:center;color:white;font-size:15px;box-shadow:none;transform:skew(-8deg);letter-spacing:-.08em}
-    .mccann-mark{width:auto;height:auto;background:transparent;color:#000;transform:none;font-size:38px;line-height:1;font-weight:950;letter-spacing:-.12em;font-family:Arial Black,Impact,Inter,ui-sans-serif,system-ui,sans-serif}
-    .meta{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:13px;white-space:nowrap;font-weight:800;flex-wrap:wrap}
+    .mccann-mark{width:auto;height:auto;background:transparent;color:#000;transform:none;font-size:38px;line-height:1;font-weight:700;letter-spacing:-.12em;font-family:Arial Black,Impact,"Instrument Sans",ui-sans-serif,system-ui,sans-serif}
+    .meta{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:13px;white-space:nowrap;font-weight:700;flex-wrap:wrap}
     .pill{border:2px solid #000;background:var(--yellow);border-radius:0;padding:9px 13px;box-shadow:3px 3px 0 #000;backdrop-filter:none}
     .workspace{display:grid;grid-template-columns:minmax(520px,1fr) minmax(420px,500px);gap:26px;align-items:start;flex:1;min-height:0}
     .stage{border:2px solid #000;background:#fff;border-radius:0;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0}
     .stage:before{content:"";position:absolute;right:-80px;bottom:-100px;width:300px;height:300px;background:var(--green);border:2px solid #000;transform:rotate(12deg);filter:none;border-radius:0;opacity:.8}
     .stage-copy{position:relative;z-index:1;max-width:720px;flex:0 0 auto}
-    .eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;background:var(--green);display:inline-block;padding:6px 8px;border:2px solid #000;box-shadow:3px 3px 0 #000}
-    h1{margin:0;font-size:clamp(38px,4.8vw,72px);line-height:.9;letter-spacing:-.075em;max-width:760px;font-weight:950}
-    .stage-copy p{margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.45;max-width:680px;font-weight:600}
+    .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;background:var(--green);display:inline-block;padding:6px 8px;border:2px solid #000;box-shadow:3px 3px 0 #000}
+    h1{margin:0;font-size:clamp(38px,4.8vw,72px);line-height:.9;letter-spacing:-.075em;max-width:760px;font-weight:700}
+    .stage-copy p{margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.45;max-width:680px;font-weight:700}
     .bill-shell{position:relative;z-index:2;margin-top:22px;background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--soft-shadow);display:flex;flex-direction:column;min-height:0;overflow:visible}
     .bill-head{background:#000;color:#fff;border-radius:0;padding:22px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:2px solid #000}
-    .bill-head .label{font-size:12px;color:#ffd567;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin-bottom:5px}
-    .bill-head strong{font-size:34px;line-height:1;letter-spacing:-.05em;display:block;font-weight:950}
-    .bill-count{font-size:13px;color:#fff;font-weight:900;white-space:nowrap;background:#0060df;padding:8px 10px;border:2px solid #fff}
+    .bill-head .label{font-size:12px;color:#ffd567;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:5px}
+    .bill-head strong{font-size:34px;line-height:1;letter-spacing:-.05em;display:block;font-weight:700}
+    .bill-count{font-size:13px;color:#fff;font-weight:700;white-space:nowrap;background:#0060df;padding:8px 10px;border:2px solid #fff}
     .bill-actions{padding:16px 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff}
-    .helper{font-size:13px;color:var(--muted);font-weight:800}
-    .confirm,.reset{border:2px solid #000;background:#fff;border-radius:0;padding:11px 15px;cursor:pointer;font-weight:950;box-shadow:3px 3px 0 #000}
+    .helper{font-size:13px;color:var(--muted);font-weight:700}
+    .confirm,.reset{border:2px solid #000;background:#fff;border-radius:0;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:3px 3px 0 #000}
     .confirm{background:var(--blue);color:white;border-color:#000}
     .confirm:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
     .reset:hover,.confirm:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 #000}
     .bill-grid{padding:16px 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:visible;min-height:260px;align-content:start;background:#f9f9fb}
-    .drop-empty{grid-column:1/-1;min-height:180px;border:2px dashed #000;border-radius:0;background:#fff;display:grid;place-items:center;color:#000;font-size:15px;font-weight:950;text-align:center;padding:18px;transition:.18s ease;box-shadow:4px 4px 0 #000}
+    .drop-empty{grid-column:1/-1;min-height:180px;border:2px dashed #000;border-radius:0;background:#fff;display:grid;place-items:center;color:#000;font-size:15px;font-weight:700;text-align:center;padding:18px;transition:.18s ease;box-shadow:4px 4px 0 #000}
     .bill-grid.over .drop-empty,.drop-empty.over{background:var(--yellow);border-color:#000;transform:scale(1.006)}
     .placed-card{min-height:142px;border:2px solid #000;background:white;border-radius:0;display:grid;grid-template-columns:52px 1fr 30px;gap:10px;align-items:start;padding:14px;text-align:left;box-shadow:4px 4px 0 #000}
-    .icon{width:52px;height:52px;border-radius:0;display:grid;place-items:center;font-size:16px;background:var(--green);border:2px solid #000;color:#000;font-weight:950;letter-spacing:-.08em}
-    .placed-card h3{font-size:16px;margin:0 0 5px;letter-spacing:-.04em;font-weight:950}
+    .icon{width:52px;height:52px;border-radius:0;display:grid;place-items:center;font-size:16px;background:var(--green);border:2px solid #000;color:#000;font-weight:700;letter-spacing:-.08em}
+    .placed-card h3{font-size:16px;margin:0 0 5px;letter-spacing:-.04em;font-weight:700}
     .placed-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.32;font-weight:700}
-    .remove{width:30px;height:30px;border:2px solid #000;border-radius:0;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:#000;font-weight:950}
+    .remove{width:30px;height:30px;border:2px solid #000;border-radius:0;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:#000;font-weight:700}
     .remove:hover{background:#000;color:white}
     .bill-shell.locked .remove{display:none}
     .bill-shell.locked .bill-grid{display:none}
-    .locked-banner{display:none;margin-left:auto;font-size:12px;font-weight:950;border:2px solid #000;border-radius:0;padding:8px 11px;color:#000;background:var(--green);box-shadow:3px 3px 0 #fff}
+    .locked-banner{display:none;margin-left:auto;font-size:12px;font-weight:700;border:2px solid #000;border-radius:0;padding:8px 11px;color:#000;background:var(--green);box-shadow:3px 3px 0 #fff}
     .bill-shell.locked .locked-banner{display:inline-flex}
     .library{background:#fff;border:2px solid #000;border-radius:0;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:hidden;min-height:0;max-height:calc(100dvh - 154px)}
     .library-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
-    .library h2{font-size:34px;letter-spacing:-.07em;margin:0;font-weight:950}
+    .library h2{font-size:34px;letter-spacing:-.07em;margin:0;font-weight:700}
     .library small{color:var(--muted);line-height:1.35;display:block;margin-top:4px;font-weight:700}
     .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .search{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:12px 13px;font-weight:850;outline:none;box-shadow:3px 3px 0 #000}
+    .search{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:12px 13px;font-weight:700;outline:none;box-shadow:3px 3px 0 #000}
     .search:focus{box-shadow:0 0 0 4px var(--yellow),3px 3px 0 #000}
     .cards{display:flex;flex:1;flex-direction:column;gap:14px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 8px 8px 2px;min-height:0}
     .card{border:2px solid #000;background:white;border-radius:0;padding:16px;cursor:grab;display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:start;box-shadow:4px 4px 0 #000;transition:.18s ease;user-select:none}
     .card:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 #000}
     .card.dragging{opacity:.45;cursor:grabbing}
-    .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.04em;font-weight:950}
-    .card p{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 10px;font-weight:650}
-    .dept{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:950;margin-bottom:5px}
+    .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.04em;font-weight:700}
+    .card p{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 10px;font-weight:700}
+    .dept{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:700;margin-bottom:5px}
+    .category-key{font-size:12px;color:var(--muted)}
+    .category-key summary{cursor:pointer;font-weight:700;width:fit-content}
+    .category-key ul{display:flex;flex-wrap:wrap;gap:6px 12px;list-style:none;padding:0;margin:8px 0 0}
+    .category-key li{display:flex;align-items:center;gap:5px}
+    .category-key li span{width:10px;height:10px;border:1px solid #000;background:var(--swatch)}
+    .bulk-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .add-group{margin-top:10px;padding:6px 10px;background:#fff;color:var(--ink);border:2px solid #000;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .add-group:hover:not(:disabled){background:var(--paper)}
+    .add-group:disabled{opacity:.45;cursor:not-allowed}
+    button,input,select{font-family:inherit}
     .field{margin-top:10px}
-    .field label{display:block;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.12em;font-weight:950;margin:0 0 6px;color:#000}
-    .area-select,.place-select{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:10px 11px;font-weight:850;color:#000;outline:none}
+    .field label{display:block;font-size:10px;line-height:1;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin:0 0 6px;color:#000}
+    .area-select,.place-select{width:100%;border:2px solid #000;border-radius:0;background:#fff;padding:10px 11px;font-weight:700;color:#000;outline:none}
     .area-select:focus,.place-select:focus{border-color:#000;box-shadow:0 0 0 4px var(--yellow)}
-    .place-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:7px;border:2px solid #000;background:var(--yellow);padding:4px 7px;font-size:11px;font-weight:950;line-height:1.15;box-shadow:2px 2px 0 #000}
+    .place-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:7px;border:2px solid #000;background:var(--yellow);padding:4px 7px;font-size:11px;font-weight:700;line-height:1.15;box-shadow:2px 2px 0 #000}
     .summary-panel{display:none;border-top:2px solid #000;background:#fff;padding:16px 18px}
     .bill-shell.locked .summary-panel{display:block}
     .summary-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
-    .summary-panel h3{font-size:18px;letter-spacing:-.04em;margin:0;font-weight:950}
-    .download-list{border:2px solid #000;background:var(--yellow);border-radius:0;padding:11px 15px;cursor:pointer;font-weight:950;box-shadow:4px 4px 0 #000}
+    .summary-panel h3{font-size:18px;letter-spacing:-.04em;margin:0;font-weight:700}
+    .download-list{border:2px solid #000;background:var(--yellow);border-radius:0;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:4px 4px 0 #000}
     .download-list:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #000}
     .summary-table{width:100%;border-collapse:collapse;background:#fff;border:2px solid #000}
     .summary-table th{background:#000;color:#fff;text-align:left;text-transform:uppercase;letter-spacing:.12em;font-size:11px;padding:12px;border:2px solid #000}
-    .summary-table td{vertical-align:top;font-size:13px;line-height:1.35;font-weight:850;padding:12px;border:2px solid #000}
-    .summary-table small{display:block;margin-top:4px;color:var(--muted);font-weight:850}
-    .summary-meta{margin-top:12px;font-size:12px;font-weight:900;color:#000}
+    .summary-table td{vertical-align:top;font-size:13px;line-height:1.35;font-weight:700;padding:12px;border:2px solid #000}
+    .summary-table small{display:block;margin-top:4px;color:var(--muted);font-weight:700}
+    .summary-meta{margin-top:12px;font-size:12px;font-weight:700;color:#000}
     .card[data-color="blue"] .icon,.placed-card[data-color="blue"] .icon{background:var(--blue);color:white}
     .card[data-color="pink"] .icon,.placed-card[data-color="pink"] .icon{background:var(--pink);color:#000}
     .card[data-color="orange"] .icon,.placed-card[data-color="orange"] .icon{background:var(--orange);color:#000}
@@ -109,7 +121,7 @@
     .card[data-color="lav"] .icon,.placed-card[data-color="lav"] .icon{background:var(--lav);color:white}
     .ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92;transform:translate(-50%,-50%) scale(.98);width:330px}
     .card.is-hidden{display:none}
-    .no-results{display:none;border:2px dashed #000;padding:16px;font-weight:950;background:#fff;box-shadow:4px 4px 0 #000;text-align:center}
+    .no-results{display:none;border:2px dashed #000;padding:16px;font-weight:700;background:#fff;box-shadow:4px 4px 0 #000;text-align:center}
     .no-results.show{display:block}
     @media(min-width:981px){
       html,body{height:100%;min-height:0;overflow:hidden}
@@ -159,13 +171,13 @@
       <div class="stage">
         <div class="stage-copy"><div class="eyebrow">Planning canvas</div><h1>Build your brand asset plan.</h1><p>Choose the assets you need for a campaign, launch or project. Drag each selection into your plan, then confirm and download it as a PDF to brief your team.</p></div>
         <div class="bill-shell" id="billShell">
-          <div class="bill-head"><div><div class="label">Your plan</div><strong>Selected assets</strong></div><div class="bill-count" id="billCount">0 assets selected</div><div class="locked-banner">Plan confirmed</div></div>
+          <div class="bill-head"><div><div class="label">Your plan</div><strong>Selected assets</strong></div><div class="bill-count" id="billCount" aria-live="polite">0 assets selected</div><div class="locked-banner">Plan confirmed</div></div>
           <div class="bill-actions"><span class="helper">Drag selected assets here to build your plan.</span><div><button class="reset" id="reset" type="button">Reset</button> <button class="confirm" id="confirm" type="button" disabled>Confirm plan</button></div></div>
           <div class="summary-panel" id="summaryPanel" aria-live="polite"><div class="summary-title-row"><h3>Confirmed asset plan</h3><button class="download-list" id="downloadList" type="button">Download PDF</button></div><table class="summary-table" aria-label="Confirmed asset plan"><thead><tr><th>Asset group or platform</th><th>Asset to create</th></tr></thead><tbody id="summaryList"></tbody></table><div class="summary-meta" id="summaryMeta"></div></div>
           <div class="bill-grid" id="billGrid" aria-label="Asset plan drop zone"><div class="drop-empty" id="dropEmpty">Drop your first asset here</div></div>
         </div>
       </div>
-      <aside class="library" aria-label="Brand asset library"><div class="library-head"><div><h2>Asset library</h2><small>Choose an asset group or platform, then select the asset or ad format you need.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search assets, categories or platforms" aria-label="Search asset library" /></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching assets</div></aside>
+      <aside class="library" aria-label="Brand asset library"><div class="library-head"><div><h2>Asset library</h2><small>Choose an asset group or platform, then select an asset or add the whole group.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search assets, categories or platforms" aria-label="Search asset library" /></div><details class="category-key"><summary>Category colour key</summary><ul><li><span style="--swatch:var(--green)" aria-hidden="true"></span>Strategy &amp; reputation</li><li><span style="--swatch:var(--blue)" aria-hidden="true"></span>People &amp; operations</li><li><span style="--swatch:var(--pink)" aria-hidden="true"></span>Marketing &amp; content</li><li><span style="--swatch:var(--orange)" aria-hidden="true"></span>Sales &amp; customer experience</li><li><span style="--swatch:var(--lav)" aria-hidden="true"></span>Events &amp; partnerships</li></ul></details><div class="bulk-status" id="bulkStatus" role="status"></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching assets</div></aside>
     </section>
   </main>
   <script>
@@ -178,7 +190,7 @@
         "color": "green",
         "items": [
           {
-            "area": "Brand foundation",
+            "area": "Brand architecture",
             "places": [
               "Purpose",
               "Mission",
@@ -303,7 +315,7 @@
         "number": 4,
         "title": "Offices, workplaces",
         "description": "Use for the employee and visitor experience across workplaces.",
-        "color": "orange",
+        "color": "blue",
         "items": [
           {
             "area": "Reception and visitor access",
@@ -346,7 +358,7 @@
         "number": 5,
         "title": "Talent, recruitment and employee lifecycle",
         "description": "Use from attracting candidates through onboarding, development and departure.",
-        "color": "lav",
+        "color": "blue",
         "items": [
           {
             "area": "Employer brand and hiring",
@@ -390,7 +402,7 @@
         "number": 6,
         "title": "Leadership, management and culture",
         "description": "Use for executive alignment, manager communication and recurring culture moments.",
-        "color": "green",
+        "color": "blue",
         "items": [
           {
             "area": "Leadership briefings",
@@ -523,7 +535,7 @@
         "number": 9,
         "title": "Social media and digital presence",
         "description": "Use for publishing, moderating and representing the company and its leaders online.",
-        "color": "orange",
+        "color": "pink",
         "items": [
           {
             "area": "Profiles and organic publishing",
@@ -562,7 +574,7 @@
         "number": 10,
         "title": "Advertising, campaigns and demand generation",
         "description": "Use to plan and run brand, product, recruitment or lead-generation campaigns.",
-        "color": "lav",
+        "color": "pink",
         "items": [
           {
             "area": "Campaign development",
@@ -648,7 +660,7 @@
         "number": 12,
         "title": "Investor relations and corporate reporting",
         "description": "Use for company performance, investor briefings and shareholder communication.",
-        "color": "blue",
+        "color": "green",
         "items": [
           {
             "area": "Financial and corporate reporting",
@@ -692,7 +704,7 @@
         "number": 13,
         "title": "Sales and business development",
         "description": "Use to explain the offer, substantiate claims and win business.",
-        "color": "pink",
+        "color": "orange",
         "items": [
           {
             "area": "Sales and account enablement",
@@ -784,7 +796,7 @@
         "number": 15,
         "title": "Customer communications and lifecycle",
         "description": "Use for planned and automated communications across the customer relationship.",
-        "color": "lav",
+        "color": "orange",
         "items": [
           {
             "area": "Lifecycle and relationships",
@@ -827,7 +839,7 @@
         "number": 16,
         "title": "Events, conferences and corporate hospitality",
         "description": "Use for owned and third-party events, from promotion through follow-up.",
-        "color": "green",
+        "color": "lav",
         "items": [
           {
             "area": "Event planning and promotion",
@@ -873,7 +885,7 @@
         "number": 17,
         "title": "Thought leadership, editorial and external speaking",
         "description": "Use to develop a point of view and equip experts to publish or speak.",
-        "color": "blue",
+        "color": "pink",
         "items": [
           {
             "area": "Commissioning and publishing",
@@ -919,7 +931,7 @@
         "number": 18,
         "title": "Partners, alliances and third parties",
         "description": "Use to equip organisations that communicate or sell on the company’s behalf.",
-        "color": "pink",
+        "color": "lav",
         "items": [
           {
             "area": "Joint marketing",
@@ -960,7 +972,7 @@
         "number": 19,
         "title": "Legal, compliance and regulatory communications",
         "description": "Use for approved formal wording and regulated or jurisdiction-specific communications.",
-        "color": "orange",
+        "color": "green",
         "items": [
           {
             "area": "Terms, privacy and accessibility",
@@ -1001,7 +1013,7 @@
         "number": 20,
         "title": "Sustainability, social impact and community",
         "description": "Use for public commitments, progress reporting and community programmes.",
-        "color": "lav",
+        "color": "green",
         "items": [
           {
             "area": "Sustainability and responsible business",
@@ -1044,7 +1056,7 @@
         "number": 21,
         "title": "Visual identity, media assets and print masters",
         "description": "Use to source approved artwork and production-ready brand materials.",
-        "color": "green",
+        "color": "pink",
         "items": [
           {
             "area": "Identity and rich media",
@@ -1091,7 +1103,7 @@
         "number": 22,
         "title": "Customer service and support",
         "description": "Use for assisted and self-service communication, enquiries and complaints.",
-        "color": "blue",
+        "color": "orange",
         "items": [
           {
             "area": "Assisted service",
@@ -1135,7 +1147,7 @@
         "number": 23,
         "title": "Operations, logistics and physical customer environments",
         "description": "Use where customers or the public encounter the brand in service delivery.",
-        "color": "pink",
+        "color": "orange",
         "items": [
           {
             "area": "Sites and frontline teams",
@@ -1180,7 +1192,7 @@
         "number": 24,
         "title": "M&A, restructuring and integration",
         "description": "Use for transaction announcements and stakeholder communication through organisational change.",
-        "color": "orange",
+        "color": "green",
         "items": [
           {
             "area": "Deal and separation communications",
@@ -1222,7 +1234,7 @@
         "number": 25,
         "title": "International, regional and local adaptation",
         "description": "Use to adapt approved assets for markets, languages and cultural contexts.",
-        "color": "lav",
+        "color": "pink",
         "items": [
           {
             "area": "Localisation references",
@@ -1343,7 +1355,7 @@
         "number": 28,
         "title": "Crisis, security and sensitive communications",
         "description": "Use to prepare and respond when incidents need coordinated messaging.",
-        "color": "pink",
+        "color": "green",
         "items": [
           {
             "area": "Preparedness",
@@ -1385,7 +1397,7 @@
         "number": 29,
         "title": "Awards, rankings and reputation evidence",
         "description": "Use to submit qualifications, maintain verified profiles and substantiate claims.",
-        "color": "orange",
+        "color": "green",
         "items": [
           {
             "area": "Awards and recognition",
@@ -1546,7 +1558,7 @@
         "number": 31,
         "title": "Digital marketing and advertising specifications",
         "description": "Choose a platform and ad format to include its production and upload specs in your plan.",
-        "color": "green",
+        "color": "pink",
         "items": [
           {
             "area": "Facebook",
@@ -1862,7 +1874,7 @@
     function currentArea(section, areaValue){return section.items.find(item=>item.area===areaValue)||section.items[0];}
 
     function renderCards(){
-      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Category ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="field"><label>${section.number===31?"Platform":"Asset group"}</label><select class="area-select" aria-label="Select ${section.number===31?"platform":"asset group"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${section.number===31?"Ad format":"Asset"}</label><select class="place-select" aria-label="Select ${section.number===31?"ad format":"asset"} for ${escapeHTML(section.title)}"></select></div></div></article>`).join('');
+      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Category ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="field"><label>${section.number===31?"Platform":"Asset group"}</label><select class="area-select" aria-label="Select ${section.number===31?"platform":"asset group"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${section.number===31?"Ad format":"Asset"}</label><select class="place-select" aria-label="Select ${section.number===31?"ad format":"asset"} for ${escapeHTML(section.title)}"></select></div><button class="add-group" type="button"></button></div></article>`).join('');
     }
 
     function updateCardSelections(card){
@@ -1878,7 +1890,11 @@
       card.dataset.title=selected.area;
       card.dataset.place=placeSelect.value||selected.places[0]||'';
       card.dataset.specs=selected.specs?.[card.dataset.place]??'';
-      card.dataset.desc=section.description;
+      const bulkButton=card.querySelector('.add-group');
+      const itemLabel=selected.specs?'format':'asset';
+      const count=selected.places.length;
+      bulkButton.textContent=count===1?`Add this ${itemLabel}`:`Add all ${count} ${itemLabel}s`;
+      bulkButton.setAttribute('aria-label', `${bulkButton.textContent} in ${selected.area}`);
     }
 
     renderCards();
@@ -1890,10 +1906,38 @@
         control.addEventListener('pointerdown',e=>e.stopPropagation());
         control.addEventListener('dragstart',e=>e.preventDefault());
       });
+      const bulkButton=card.querySelector('.add-group');
+      bulkButton.addEventListener('click',()=>addGroupToPlan(card));
+      bulkButton.addEventListener('pointerdown',e=>e.stopPropagation());
+      bulkButton.addEventListener('dragstart',e=>{e.preventDefault();e.stopPropagation();});
       updateCardSelections(card);
     });
 
+    const bulkStatus=document.getElementById('bulkStatus');
+
+    function addGroupToPlan(card){
+      if(locked)return;
+      const group=currentArea(itemMap.get(card.dataset.id),card.dataset.title);
+      const existing=new Set([...billGrid.querySelectorAll('.placed-card')]
+        .filter(({dataset})=>dataset.id===card.dataset.id&&dataset.title===group.area)
+        .map(({dataset})=>dataset.place));
+      const missing=group.places.filter(place=>!existing.has(place));
+      missing.forEach(place=>{
+        billGrid.appendChild(makePlaced({...card.dataset,place,specs:group.specs?.[place]??''}));
+      });
+      bulkStatus.textContent=missing.length
+        ? `Added ${missing.length} ${missing.length===1?'asset':'assets'} from ${group.area}.`
+        : `All assets from ${group.area} are already in your plan.`;
+      updateCount();
+    }
+
     function updateCount(){const total=document.querySelectorAll('.placed-card').length;billCount.textContent=total===1?'1 asset selected':`${total} assets selected`;confirmBtn.disabled=total===0||locked;dropEmpty.style.display=total?'none':'grid';}
+    function setPlanLocked(value){
+      locked=value;
+      billShell.classList.toggle('locked',value);
+      cards.forEach(card=>{card.querySelector('.add-group').disabled=value;});
+    }
+
     function makePlaced(data){const wrap=document.createElement('div');wrap.className='placed-card';wrap.dataset.id=data.id;wrap.dataset.color=data.color;wrap.dataset.title=data.title;wrap.dataset.section=data.section;wrap.dataset.place=data.place;wrap.dataset.specs=data.specs;wrap.dataset.areaNumber=data.areaNumber;wrap.innerHTML=`<div class="icon">${iconNumber(data.areaNumber)}</div><div><h3>${escapeHTML(data.title)}</h3><p><strong>${escapeHTML(data.section)}</strong><br><span class="place-chip">${escapeHTML(data.place)}</span></p></div><button class="remove" type="button" aria-label="Remove ${escapeHTML(data.title)}">×</button>`;wrap.querySelector('.remove').addEventListener('click',()=>{if(locked)return;wrap.remove();updateCount();});return wrap;}
     function addToBill(id){if(locked)return;const card=cardMap.get(id);if(!card)return;updateCardSelections(card);billGrid.appendChild(makePlaced({...card.dataset}));updateCount();}
 
@@ -1902,7 +1946,7 @@
     billGrid.addEventListener('dragleave',e=>{if(!billGrid.contains(e.relatedTarget))billGrid.classList.remove('over');});
     billGrid.addEventListener('drop',e=>{e.preventDefault();billGrid.classList.remove('over');addToBill(e.dataTransfer.getData('text/plain')||draggedId);});
 
-    let ghost=null,pointerId=null,pointerCard=null;cards.forEach(card=>{card.addEventListener('pointerdown',e=>{if(locked||e.pointerType==='mouse'||e.target.closest('select'))return;pointerId=card.dataset.id;pointerCard=card;ghost=card.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);moveGhost(e);card.setPointerCapture(e.pointerId);e.preventDefault();});card.addEventListener('pointermove',e=>{if(ghost&&pointerCard===card)moveGhost(e);});card.addEventListener('pointerup',e=>{if(!ghost||pointerCard!==card)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid');if(target)addToBill(pointerId);ghost.remove();ghost=null;pointerId=null;pointerCard=null;billGrid.classList.remove('over');});});
+    let ghost=null,pointerId=null,pointerCard=null;cards.forEach(card=>{card.addEventListener('pointerdown',e=>{if(locked||e.pointerType==='mouse'||e.target.closest('select,button'))return;pointerId=card.dataset.id;pointerCard=card;ghost=card.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);moveGhost(e);card.setPointerCapture(e.pointerId);e.preventDefault();});card.addEventListener('pointermove',e=>{if(ghost&&pointerCard===card)moveGhost(e);});card.addEventListener('pointerup',e=>{if(!ghost||pointerCard!==card)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid');if(target)addToBill(pointerId);ghost.remove();ghost=null;pointerId=null;pointerCard=null;billGrid.classList.remove('over');});});
     function moveGhost(e){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';billGrid.classList.toggle('over',!!document.elementFromPoint(e.clientX,e.clientY)?.closest('#billGrid'));}
 
     function buildSummary(){
@@ -1917,8 +1961,8 @@
       const areasCovered=new Set(placed.map(card=>card.dataset.section));
       summaryMeta.textContent=`Assets selected: ${placed.length} • Categories covered: ${areasCovered.size}`;
     }
-    document.getElementById('reset').addEventListener('click',()=>{locked=false;billShell.classList.remove('locked');document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
-    confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();locked=true;billShell.classList.add('locked');updateCount();});
+    document.getElementById('reset').addEventListener('click',()=>{setPlanLocked(false);bulkStatus.textContent='';document.querySelectorAll('.placed-card').forEach(el=>el.remove());summaryList.innerHTML='';summaryMeta.textContent='';updateCount();});
+    confirmBtn.addEventListener('click',()=>{if(!document.querySelectorAll('.placed-card').length)return;buildSummary();setPlanLocked(true);updateCount();});
     function pdfASCII(value){
       return String(value ?? '').normalize('NFKD')
         .replace(/[\u2018\u2019]/g,"'")
@@ -1939,9 +1983,14 @@
       F1: [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
       F2: [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]
     };
-    function wrapPDFText(value,maxWidth,size,font){
+    const instrumentPDF={
+      F1: {"path":"fonts/InstrumentSans-Regular.ttf","name":"InstrumentSans-Regular","widths":[200,273,384,716,608,786,755,232,406,406,408,531,255,506,255,443,666,391,545,574,600,574,599,532,582,610,255,255,531,531,531,567,853,728,636,741,752,638,602,765,736,254,455,692,588,906,736,786,656,787,656,608,648,712,728,1089,688,676,623,406,443,406,531,426,354,533,606,533,606,564,354,606,599,240,240,535,240,922,599,584,606,606,375,473,377,589,523,767,551,523,496,406,242,406,531,676,701,676,248,676,398,655,676,676,433,842,608,334,1064,676,623,676,676,255,255,409,409,306,586,886,452,850,473,334,946,676,496,676,200,273,533,588,676,616,676,498,441,850,371,494,676,676,850,411,386,676,676,676,354,676,711,103,301,676,414,494,676,676,676,567,728,728,728,728,728,728,936,741,638,638,638,638,254,254,254,254,752,736,786,786,786,786,786,531],"bbox":[-65,-296,2074,986],"ascent":970,"descent":-250,"capHeight":720,"stem":75},
+      F2: {"path":"fonts/InstrumentSans-Bold.ttf","name":"InstrumentSans-Bold","widths":[190,306,482,732,652,786,774,268,456,456,441,551,285,486,285,445,682,385,563,582,622,585,623,575,606,624,285,285,551,551,551,587,874,736,649,750,756,626,590,763,720,254,413,722,590,894,720,798,672,815,668,652,672,700,736,1086,716,712,635,456,445,456,551,486,354,571,628,562,628,574,378,628,619,270,270,569,270,950,619,604,628,628,398,504,421,611,543,816,605,543,522,456,230,456,551,660,722,660,283,660,497,765,660,660,433,824,652,374,1090,660,635,660,660,285,285,502,502,351,606,906,452,858,504,374,949,660,522,712,190,306,562,606,660,652,660,530,510,810,377,574,660,660,810,411,366,660,660,660,354,660,639,165,301,660,410,574,660,660,660,587,736,736,736,736,736,736,983,750,626,626,626,626,254,254,254,254,772,720,798,798,798,798,798,551],"bbox":[-77,-350,2138,986],"ascent":970,"descent":-250,"capHeight":720,"stem":120}
+    };
+
+    function wrapPDFText(value,maxWidth,size,widths){
       const words=pdfASCII(value).trim().split(/\s+/).filter(Boolean);
-      const widths=pdfWidths[font], limit=maxWidth*1000/size;
+      const limit=maxWidth*1000/size;
       const lines=[];
       let line='', lineWidth=0;
       for(const word of words){
@@ -1961,7 +2010,8 @@
     function pdfRule(x1,x2,y,width,color){
       return 'q '+color+' RG '+width+' w '+x1+' '+y+' m '+x2+' '+y+' l S Q\n';
     }
-    function buildBillPDF(placed){
+    function buildBillPDF(placed,embeddedFonts){
+      const widthTable=embeddedFonts?{F1:instrumentPDF.F1.widths,F2:instrumentPDF.F2.widths}:pdfWidths;
       const pages=[], left=48, right=547, textX=83, bottom=59, gap=24;
       const ink='0.08 0.09 0.11', muted='0.32 0.36 0.41';
       const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
@@ -1985,13 +2035,13 @@
         const context=specs?section:section+'  /  '+title;
         const width=right-textX;
         const blocks=[
-          {lines:wrapPDFText(heading,width,14,'F2'),size:14,leading:18,font:'F2',color:ink,spaceBefore:0},
-          {lines:wrapPDFText(context,width,9,'F1'),size:9,leading:13,font:'F1',color:muted,spaceBefore:2}
+          {lines:wrapPDFText(heading,width,14,widthTable.F2),size:14,leading:18,font:'F2',color:ink,spaceBefore:0},
+          {lines:wrapPDFText(context,width,9,widthTable.F1),size:9,leading:13,font:'F1',color:muted,spaceBefore:2}
         ];
         if(specs){
           blocks.push(
             {lines:['Production specs'],size:9,leading:12,font:'F2',color:ink,spaceBefore:6},
-            {lines:wrapPDFText(specs,width,10,'F1'),size:10,leading:14,font:'F1',color:ink,spaceBefore:0}
+            {lines:wrapPDFText(specs,width,10,widthTable.F1),size:10,leading:14,font:'F1',color:ink,spaceBefore:0}
           );
         }
 
@@ -2033,8 +2083,20 @@
         objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+fontRegularId+' 0 R /F2 '+fontBoldId+' 0 R >> >> /Contents '+contentId+' 0 R >>';
         objects[contentId]='<< /Length '+new TextEncoder().encode(stream).length+' >>\nstream\n'+stream+'endstream';
       });
-      objects[fontRegularId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
-      objects[fontBoldId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+      if(embeddedFonts){
+        for(const [key,fontId] of [['F1',fontRegularId],['F2',fontBoldId]]){
+          const {name,widths,bbox,ascent,descent,capHeight,stem}=instrumentPDF[key];
+          const bytes=embeddedFonts[key];
+          const descriptorId=fontBoldId+1+(key==='F1'?0:2), streamId=descriptorId+1;
+          const hex=Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('')+'>';
+          objects[fontId]=`<< /Type /Font /Subtype /TrueType /BaseFont /${name} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 215 /Widths [${widths.join(' ')}] /FontDescriptor ${descriptorId} 0 R >>`;
+          objects[descriptorId]=`<< /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [${bbox.join(' ')}] /ItalicAngle 0 /Ascent ${ascent} /Descent ${descent} /CapHeight ${capHeight} /StemV ${stem} /FontFile2 ${streamId} 0 R >>`;
+          objects[streamId]=`<< /Length ${hex.length} /Length1 ${bytes.length} /Filter /ASCIIHexDecode >>\nstream\n${hex}\nendstream`;
+        }
+      }else{
+        objects[fontRegularId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+        objects[fontBoldId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+      }
 
       let pdf='%PDF-1.4\n%1234\n';const offsets=[0],encoder=new TextEncoder();
       for(let id=1;id<objects.length;id++){offsets[id]=encoder.encode(pdf).length;pdf+=id+' 0 obj\n'+objects[id]+'\nendobj\n';}
@@ -2044,9 +2106,20 @@
       pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xrefOffset+'\n%%EOF';
       return new Blob([encoder.encode(pdf)],{type:'application/pdf'});
     }
-    function downloadConfirmedPDF(){
+    async function downloadConfirmedPDF(){
       const placed=[...document.querySelectorAll('.placed-card')];if(!placed.length)return;
-      const blob=buildBillPDF(placed),url=URL.createObjectURL(blob),link=document.createElement('a');
+      let fonts;
+      try{
+        const entries=await Promise.all(Object.entries(instrumentPDF).map(async ([key,{path}])=>{
+          const response=await fetch(path);
+          if(!response.ok)throw new Error('PDF font unavailable');
+          return [key,new Uint8Array(await response.arrayBuffer())];
+        }));
+        fonts=Object.fromEntries(entries);
+      }catch{
+        // Local file previews may block fetch. The standard PDF fonts keep those exports available.
+      }
+      const blob=buildBillPDF(placed,fonts),url=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=url;link.download='brand-asset-planner.pdf';document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
