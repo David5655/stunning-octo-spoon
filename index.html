@@ -88,6 +88,9 @@
     .card h3{font-size:18px;margin:0 0 4px;letter-spacing:-.04em;font-weight:700}
     .card p{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 10px;font-weight:700}
     .dept{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:700;margin-bottom:5px}
+    .card-group{display:flex;flex-direction:column;gap:14px}
+    .card-group-title{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
+    .card-group-title::before{content:"";width:10px;height:10px;border:1px solid #000;background:var(--group-color);flex:none}
     .category-key{font-size:12px;color:var(--muted)}
     .category-key summary{cursor:pointer;font-weight:700;width:fit-content}
     .category-key ul{display:flex;flex-wrap:wrap;gap:6px 12px;list-style:none;padding:0;margin:8px 0 0}
@@ -120,7 +123,7 @@
     .card[data-color="green"] .icon,.placed-card[data-color="green"] .icon{background:var(--green);color:#000}
     .card[data-color="lav"] .icon,.placed-card[data-color="lav"] .icon{background:var(--lav);color:white}
     .ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92;transform:translate(-50%,-50%) scale(.98);width:330px}
-    .card.is-hidden{display:none}
+    .card.is-hidden,.card-group.is-hidden{display:none}
     .no-results{display:none;border:2px dashed #000;padding:16px;font-weight:700;background:#fff;box-shadow:4px 4px 0 #000;text-align:center}
     .no-results.show{display:block}
     @media(min-width:981px){
@@ -177,7 +180,7 @@
           <div class="bill-grid" id="billGrid" aria-label="Asset plan drop zone"><div class="drop-empty" id="dropEmpty">Drop your first asset here</div></div>
         </div>
       </div>
-      <aside class="library" aria-label="Brand asset library"><div class="library-head"><div><h2>Asset library</h2><small>Choose an asset group or platform, then select an asset or add the whole group.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search assets, categories or platforms" aria-label="Search asset library" /></div><details class="category-key"><summary>Category colour key</summary><ul><li><span style="--swatch:var(--green)" aria-hidden="true"></span>Strategy &amp; reputation</li><li><span style="--swatch:var(--blue)" aria-hidden="true"></span>People &amp; operations</li><li><span style="--swatch:var(--pink)" aria-hidden="true"></span>Marketing &amp; content</li><li><span style="--swatch:var(--orange)" aria-hidden="true"></span>Sales &amp; customer experience</li><li><span style="--swatch:var(--lav)" aria-hidden="true"></span>Events &amp; partnerships</li></ul></details><div class="bulk-status" id="bulkStatus" role="status"></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching assets</div></aside>
+      <aside class="library" aria-label="Brand asset library"><div class="library-head"><div><h2>Asset library</h2><small>Choose an asset group or platform, then select an asset or add the whole group.</small></div></div><div class="tools"><input class="search" id="librarySearch" type="search" placeholder="Search assets, categories or platforms" aria-label="Search asset library" /></div><details class="category-key"><summary>Category colour key</summary><ul id="categoryKey"></ul></details><div class="bulk-status" id="bulkStatus" role="status"></div><div class="cards" id="cards"></div><div class="no-results" id="noResults">No matching assets</div></aside>
     </section>
   </main>
   <script>
@@ -232,8 +235,345 @@
         ]
       },
       {
-        "id": "area-2",
+        "id": "area-11",
         "number": 2,
+        "title": "Public relations, corporate affairs and public policy",
+        "description": "Use for proactive media work and engagement with public stakeholders.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Media materials",
+            "places": [
+              "Press releases",
+              "Pitches",
+              "Briefings",
+              "Journalist Q&As",
+              "Press kits",
+              "Spokesperson bios",
+              "Approved interview materials"
+            ]
+          },
+          {
+            "area": "Government and industry affairs",
+            "places": [
+              "Policy papers",
+              "Stakeholder letters",
+              "Public meeting packs",
+              "Consultations",
+              "Trade association submissions"
+            ]
+          },
+          {
+            "area": "Public announcements",
+            "places": [
+              "Company news publication packs",
+              "Partnership publication packs",
+              "Transaction publication packs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-12",
+        "number": 3,
+        "title": "Investor relations and corporate reporting",
+        "description": "Use for company performance, investor briefings and shareholder communication.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Financial and corporate reporting",
+            "places": [
+              "Annual reports",
+              "Interim reports",
+              "Integrated reports",
+              "Governance statements",
+              "Results releases",
+              "Market disclosures"
+            ]
+          },
+          {
+            "area": "Investor engagement",
+            "places": [
+              "Equity investor materials",
+              "Debt investor materials",
+              "Rating agency briefings",
+              "Roadshow decks",
+              "Capital markets day decks",
+              "Call scripts",
+              "Call transcripts"
+            ]
+          },
+          {
+            "area": "Shareholder communications",
+            "places": [
+              "AGM notices",
+              "AGM scripts",
+              "AGM Q&A",
+              "Shareholder letters",
+              "Proxy materials",
+              "Dividend materials",
+              "Financial calendar copy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-19",
+        "number": 4,
+        "title": "Legal, compliance and regulatory communications",
+        "description": "Use for approved formal wording and regulated or jurisdiction-specific communications.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Terms, privacy and accessibility",
+            "places": [
+              "Standard terms",
+              "Contract forms",
+              "Order forms",
+              "Cookie language",
+              "Consent language",
+              "Privacy notices",
+              "Accessibility statements"
+            ]
+          },
+          {
+            "area": "Compliance and claims",
+            "places": [
+              "Code of conduct",
+              "Policy statement templates",
+              "Audit statement templates",
+              "Claims guidance",
+              "Regulated disclosures",
+              "Substantiation requirements"
+            ]
+          },
+          {
+            "area": "Formal correspondence",
+            "places": [
+              "Licensing submissions",
+              "Regulator letters",
+              "Sector-specific forms",
+              "Sector-specific disclaimers for areas such as finance or healthcare"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-20",
+        "number": 5,
+        "title": "Sustainability, social impact and community",
+        "description": "Use for public commitments, progress reporting and community programmes.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Sustainability and responsible business",
+            "places": [
+              "ESG narrative",
+              "ESG data packs",
+              "Climate transition materials",
+              "Impact reports",
+              "Inclusion reports",
+              "Human rights statements",
+              "Responsible sourcing statements"
+            ]
+          },
+          {
+            "area": "Community and giving",
+            "places": [
+              "Foundation materials",
+              "Grant materials",
+              "Donation letters",
+              "Volunteering packs",
+              "Education partnerships",
+              "Community sponsorships",
+              "Resident notices"
+            ]
+          },
+          {
+            "area": "Impact evidence",
+            "places": [
+              "Methodologies",
+              "Impact metrics",
+              "Programme case studies",
+              "Beneficiary stories",
+              "Approved claims"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-24",
+        "number": 6,
+        "title": "M&A, restructuring and integration",
+        "description": "Use for transaction announcements and stakeholder communication through organisational change.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Deal and separation communications",
+            "places": [
+              "Deal rationale",
+              "Announcements",
+              "Stakeholder letters",
+              "Transaction FAQs",
+              "Divestment materials",
+              "Transition messages"
+            ]
+          },
+          {
+            "area": "Integration and continuity",
+            "places": [
+              "Employee town halls",
+              "Retention messaging",
+              "Customer assurances",
+              "Partner updates",
+              "Entity change notices",
+              "Migration communications"
+            ]
+          },
+          {
+            "area": "Brand migration",
+            "places": [
+              "Brand architecture decisions",
+              "Naming changes",
+              "Domain changes",
+              "Signage plans",
+              "Communications for switching templates",
+              "Communications for switching systems"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-26",
+        "number": 7,
+        "title": "Measurement, audits and reporting",
+        "description": "Use to track communication results, asset adoption and the quality of evidence.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Performance and perception",
+            "places": [
+              "Measurement plans",
+              "Brand dashboards",
+              "Media dashboards",
+              "Campaign dashboards",
+              "Employee communications dashboards",
+              "Customer communications dashboards",
+              "Sales communications dashboards",
+              "Investor communications dashboards"
+            ]
+          },
+          {
+            "area": "Reporting standards",
+            "places": [
+              "KPI definitions",
+              "Campaign naming conventions",
+              "UTM conventions",
+              "Reporting templates",
+              "Benchmark sources",
+              "Test results"
+            ]
+          },
+          {
+            "area": "Repository health",
+            "places": [
+              "Usage records",
+              "Review dates",
+              "Publishing records",
+              "Approval records",
+              "Asset audits",
+              "Replacement logs",
+              "Market adoption scorecards"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-28",
+        "number": 8,
+        "title": "Crisis, security and sensitive communications",
+        "description": "Use to prepare and respond when incidents need coordinated messaging.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Preparedness",
+            "places": [
+              "Crisis playbook",
+              "Roles",
+              "Contact trees",
+              "Holding statements",
+              "Risk scenarios",
+              "Escalation paths",
+              "Spokesperson protocols"
+            ]
+          },
+          {
+            "area": "Incident response",
+            "places": [
+              "Security incident templates",
+              "Service outage templates",
+              "Safety event templates",
+              "Regulatory breach templates",
+              "Employee statement templates",
+              "Public statement templates"
+            ]
+          },
+          {
+            "area": "Continuity and aftermath",
+            "places": [
+              "Customer updates",
+              "Supplier updates",
+              "Remediation communications",
+              "Post-incident summaries",
+              "Business continuity messaging"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-29",
+        "number": 9,
+        "title": "Awards, rankings and reputation evidence",
+        "description": "Use to submit qualifications, maintain verified profiles and substantiate claims.",
+        "color": "green",
+        "items": [
+          {
+            "area": "Awards and recognition",
+            "places": [
+              "Award entries",
+              "Nomination packs",
+              "Approved announcements",
+              "Rankings submissions",
+              "Winner case summaries"
+            ]
+          },
+          {
+            "area": "Profiles and credentials",
+            "places": [
+              "Certification records",
+              "Analyst briefing packs",
+              "Accreditation profiles",
+              "Review platform profiles",
+              "Response guidance"
+            ]
+          },
+          {
+            "area": "Evidence records",
+            "places": [
+              "Verified metrics",
+              "Audit references",
+              "Claim limits",
+              "Permissions",
+              "Links to approved testimonials",
+              "Links to approved quotes",
+              "Links to approved case studies"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-2",
+        "number": 10,
         "title": "Internal and employee communications",
         "description": "Use for company news, change programmes and employee engagement.",
         "color": "blue",
@@ -275,44 +615,8 @@
         ]
       },
       {
-        "id": "area-3",
-        "number": 3,
-        "title": "Merchandise",
-        "description": "Use for employee, client and event items that need approved branding.",
-        "color": "pink",
-        "items": [
-          {
-            "area": "Merchandise and packs",
-            "places": [
-              "Apparel",
-              "Lanyards",
-              "Notebooks",
-              "Drinkware",
-              "Welcome kits",
-              "Event kits",
-              "Production artwork",
-              "Supplier specifications",
-              "Responsible sourcing notes"
-            ]
-          },
-          {
-            "area": "Gifts and recognition",
-            "places": [
-              "Executive gifts",
-              "Client gifts",
-              "Award artwork",
-              "Certificates",
-              "Trophies",
-              "Badges",
-              "Plaques",
-              "Recognition pack templates"
-            ]
-          }
-        ]
-      },
-      {
         "id": "area-4",
-        "number": 4,
+        "number": 11,
         "title": "Offices, workplaces",
         "description": "Use for the employee and visitor experience across workplaces.",
         "color": "blue",
@@ -355,7 +659,7 @@
       },
       {
         "id": "area-5",
-        "number": 5,
+        "number": 12,
         "title": "Talent, recruitment and employee lifecycle",
         "description": "Use from attracting candidates through onboarding, development and departure.",
         "color": "blue",
@@ -399,7 +703,7 @@
       },
       {
         "id": "area-6",
-        "number": 6,
+        "number": 13,
         "title": "Leadership, management and culture",
         "description": "Use for executive alignment, manager communication and recurring culture moments.",
         "color": "blue",
@@ -441,7 +745,7 @@
       },
       {
         "id": "area-7",
-        "number": 7,
+        "number": 14,
         "title": "Templates, knowledge bases and internal tools",
         "description": "Use for master files and reusable copy embedded in workplace systems.",
         "color": "blue",
@@ -483,8 +787,87 @@
         ]
       },
       {
+        "id": "area-27",
+        "number": 15,
+        "title": "Procurement, finance and administration",
+        "description": "Use for approved supplier, finance and administrative correspondence.",
+        "color": "blue",
+        "items": [
+          {
+            "area": "Supplier and procurement materials",
+            "places": [
+              "RFx templates",
+              "Evaluation templates",
+              "Tender packs",
+              "Supplier onboarding copy",
+              "Supplier portal copy",
+              "Order forms",
+              "Vendor correspondence"
+            ]
+          },
+          {
+            "area": "Finance and administration",
+            "places": [
+              "Invoice templates",
+              "Remittance templates",
+              "Payment reminders",
+              "Budgeting guidance",
+              "Expense guidance",
+              "Treasury packs",
+              "Administrative forms"
+            ]
+          },
+          {
+            "area": "Audit, tax and insurance",
+            "places": [
+              "Auditor packs",
+              "Internal control communications",
+              "Tax strategy materials",
+              "Insurer submissions",
+              "Renewal correspondence"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-3",
+        "number": 16,
+        "title": "Merchandise",
+        "description": "Use for employee, client and event items that need approved branding.",
+        "color": "pink",
+        "items": [
+          {
+            "area": "Merchandise and packs",
+            "places": [
+              "Apparel",
+              "Lanyards",
+              "Notebooks",
+              "Drinkware",
+              "Welcome kits",
+              "Event kits",
+              "Production artwork",
+              "Supplier specifications",
+              "Responsible sourcing notes"
+            ]
+          },
+          {
+            "area": "Gifts and recognition",
+            "places": [
+              "Executive gifts",
+              "Client gifts",
+              "Award artwork",
+              "Certificates",
+              "Trophies",
+              "Badges",
+              "Plaques",
+              "Recognition pack templates"
+            ]
+          }
+        ]
+      },
+      {
         "id": "area-8",
-        "number": 8,
+        "number": 17,
         "title": "Corporate website and digital discovery",
         "description": "Use for public web publishing and how people find the company online.",
         "color": "pink",
@@ -532,7 +915,7 @@
       },
       {
         "id": "area-9",
-        "number": 9,
+        "number": 18,
         "title": "Social media and digital presence",
         "description": "Use for publishing, moderating and representing the company and its leaders online.",
         "color": "pink",
@@ -571,7 +954,7 @@
       },
       {
         "id": "area-10",
-        "number": 10,
+        "number": 19,
         "title": "Advertising, campaigns and demand generation",
         "description": "Use to plan and run brand, product, recruitment or lead-generation campaigns.",
         "color": "pink",
@@ -617,272 +1000,8 @@
         ]
       },
       {
-        "id": "area-11",
-        "number": 11,
-        "title": "Public relations, corporate affairs and public policy",
-        "description": "Use for proactive media work and engagement with public stakeholders.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Media materials",
-            "places": [
-              "Press releases",
-              "Pitches",
-              "Briefings",
-              "Journalist Q&As",
-              "Press kits",
-              "Spokesperson bios",
-              "Approved interview materials"
-            ]
-          },
-          {
-            "area": "Government and industry affairs",
-            "places": [
-              "Policy papers",
-              "Stakeholder letters",
-              "Public meeting packs",
-              "Consultations",
-              "Trade association submissions"
-            ]
-          },
-          {
-            "area": "Public announcements",
-            "places": [
-              "Company news publication packs",
-              "Partnership publication packs",
-              "Transaction publication packs"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-12",
-        "number": 12,
-        "title": "Investor relations and corporate reporting",
-        "description": "Use for company performance, investor briefings and shareholder communication.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Financial and corporate reporting",
-            "places": [
-              "Annual reports",
-              "Interim reports",
-              "Integrated reports",
-              "Governance statements",
-              "Results releases",
-              "Market disclosures"
-            ]
-          },
-          {
-            "area": "Investor engagement",
-            "places": [
-              "Equity investor materials",
-              "Debt investor materials",
-              "Rating agency briefings",
-              "Roadshow decks",
-              "Capital markets day decks",
-              "Call scripts",
-              "Call transcripts"
-            ]
-          },
-          {
-            "area": "Shareholder communications",
-            "places": [
-              "AGM notices",
-              "AGM scripts",
-              "AGM Q&A",
-              "Shareholder letters",
-              "Proxy materials",
-              "Dividend materials",
-              "Financial calendar copy"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-13",
-        "number": 13,
-        "title": "Sales and business development",
-        "description": "Use to explain the offer, substantiate claims and win business.",
-        "color": "orange",
-        "items": [
-          {
-            "area": "Sales and account enablement",
-            "places": [
-              "Sales story",
-              "Discovery scripts",
-              "Sector decks",
-              "Account decks",
-              "Battlecards",
-              "Outreach sequences",
-              "Account planning packs",
-              "Training packs"
-            ]
-          },
-          {
-            "area": "Bids and proposals",
-            "places": [
-              "Credentials",
-              "Proposal masters",
-              "Executive summaries",
-              "RFP answer banks",
-              "RFI answer banks",
-              "Scope templates",
-              "Bid presentations"
-            ]
-          },
-          {
-            "area": "Commercial collateral and demos",
-            "places": [
-              "Capability sheets",
-              "Brochures",
-              "Case studies",
-              "Testimonials",
-              "Pricing decks",
-              "Demo scripts",
-              "Walkthrough materials"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-14",
-        "number": 14,
-        "title": "Product, service design and documentation",
-        "description": "Use for the language customers see when selecting and using an offer.",
-        "color": "orange",
-        "items": [
-          {
-            "area": "Naming and descriptions",
-            "places": [
-              "Product names",
-              "Service names",
-              "Tier names",
-              "Catalogue descriptions",
-              "App store assets",
-              "Software marketplace assets",
-              "Release notes",
-              "Roadmap updates"
-            ]
-          },
-          {
-            "area": "Product and portal experience",
-            "places": [
-              "Interface copy",
-              "Tooltips",
-              "Onboarding flows",
-              "Account notifications",
-              "Empty states",
-              "Product training",
-              "User community materials"
-            ]
-          },
-          {
-            "area": "Service design and documentation",
-            "places": [
-              "Journey maps",
-              "Handover guides",
-              "Packaging copy",
-              "Packaging inserts",
-              "Technical manuals",
-              "API documentation",
-              "Service descriptions"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-15",
-        "number": 15,
-        "title": "Customer communications and lifecycle",
-        "description": "Use for planned and automated communications across the customer relationship.",
-        "color": "orange",
-        "items": [
-          {
-            "area": "Lifecycle and relationships",
-            "places": [
-              "Welcome packs",
-              "Adoption packs",
-              "Renewal packs",
-              "Upsell packs",
-              "Win-back packs",
-              "Newsletters",
-              "Account review decks",
-              "Customer success plans"
-            ]
-          },
-          {
-            "area": "Transactional communications",
-            "places": [
-              "Confirmations",
-              "Payment receipts",
-              "Appointment updates",
-              "Delivery updates",
-              "Password reset messages",
-              "Account notifications"
-            ]
-          },
-          {
-            "area": "Loyalty and feedback",
-            "places": [
-              "Referral packs",
-              "Ambassador packs",
-              "Advisory board communications",
-              "Review requests",
-              "Satisfaction surveys"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-16",
-        "number": 16,
-        "title": "Events, conferences and corporate hospitality",
-        "description": "Use for owned and third-party events, from promotion through follow-up.",
-        "color": "lav",
-        "items": [
-          {
-            "area": "Event planning and promotion",
-            "places": [
-              "Event briefs",
-              "Invitations",
-              "Registration copy",
-              "Session listings",
-              "Signage",
-              "Delegate packs",
-              "Sponsor placements",
-              "Lead capture assets"
-            ]
-          },
-          {
-            "area": "Event delivery",
-            "places": [
-              "Stand artwork",
-              "Speaker briefs",
-              "Presentation materials",
-              "Moderator materials",
-              "Demo assets",
-              "Livestream graphics",
-              "Captions",
-              "Webinar recordings"
-            ]
-          },
-          {
-            "area": "Hospitality and follow-up",
-            "places": [
-              "Guest communications",
-              "Menus",
-              "Table cards",
-              "Event surveys",
-              "Thank-you emails",
-              "Follow-up assets"
-            ]
-          }
-        ]
-      },
-      {
         "id": "area-17",
-        "number": 17,
+        "number": 20,
         "title": "Thought leadership, editorial and external speaking",
         "description": "Use to develop a point of view and equip experts to publish or speak.",
         "color": "pink",
@@ -922,131 +1041,6 @@
               "Research partner outputs",
               "Transcripts",
               "Production credits"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-18",
-        "number": 18,
-        "title": "Partners, alliances and third parties",
-        "description": "Use to equip organisations that communicate or sell on the company’s behalf.",
-        "color": "lav",
-        "items": [
-          {
-            "area": "Joint marketing",
-            "places": [
-              "Co-branded campaign packs",
-              "Co-branded announcement packs",
-              "Partner webinar assets",
-              "Co-branding instructions",
-              "Approved partner descriptions"
-            ]
-          },
-          {
-            "area": "Channel partner enablement",
-            "places": [
-              "Reseller decks",
-              "Distributor kits",
-              "Referral material",
-              "Franchise manuals",
-              "Partner portal copy",
-              "Training"
-            ]
-          },
-          {
-            "area": "Third-party handovers",
-            "places": [
-              "Agency briefs",
-              "Approved asset links",
-              "Access contacts",
-              "Consultant handover packs",
-              "Adviser handover packs",
-              "Industry association handover packs"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-19",
-        "number": 19,
-        "title": "Legal, compliance and regulatory communications",
-        "description": "Use for approved formal wording and regulated or jurisdiction-specific communications.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Terms, privacy and accessibility",
-            "places": [
-              "Standard terms",
-              "Contract forms",
-              "Order forms",
-              "Cookie language",
-              "Consent language",
-              "Privacy notices",
-              "Accessibility statements"
-            ]
-          },
-          {
-            "area": "Compliance and claims",
-            "places": [
-              "Code of conduct",
-              "Policy statement templates",
-              "Audit statement templates",
-              "Claims guidance",
-              "Regulated disclosures",
-              "Substantiation requirements"
-            ]
-          },
-          {
-            "area": "Formal correspondence",
-            "places": [
-              "Licensing submissions",
-              "Regulator letters",
-              "Sector-specific forms",
-              "Sector-specific disclaimers for areas such as finance or healthcare"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-20",
-        "number": 20,
-        "title": "Sustainability, social impact and community",
-        "description": "Use for public commitments, progress reporting and community programmes.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Sustainability and responsible business",
-            "places": [
-              "ESG narrative",
-              "ESG data packs",
-              "Climate transition materials",
-              "Impact reports",
-              "Inclusion reports",
-              "Human rights statements",
-              "Responsible sourcing statements"
-            ]
-          },
-          {
-            "area": "Community and giving",
-            "places": [
-              "Foundation materials",
-              "Grant materials",
-              "Donation letters",
-              "Volunteering packs",
-              "Education partnerships",
-              "Community sponsorships",
-              "Resident notices"
-            ]
-          },
-          {
-            "area": "Impact evidence",
-            "places": [
-              "Methodologies",
-              "Impact metrics",
-              "Programme case studies",
-              "Beneficiary stories",
-              "Approved claims"
             ]
           }
         ]
@@ -1099,139 +1093,8 @@
         ]
       },
       {
-        "id": "area-22",
-        "number": 22,
-        "title": "Customer service and support",
-        "description": "Use for assisted and self-service communication, enquiries and complaints.",
-        "color": "orange",
-        "items": [
-          {
-            "area": "Assisted service",
-            "places": [
-              "Contact centre scripts",
-              "IVR messages",
-              "On-hold messages",
-              "Desk scripts",
-              "Email macros",
-              "Chat macros",
-              "Escalation guides",
-              "Training"
-            ]
-          },
-          {
-            "area": "Self-service",
-            "places": [
-              "Help centre answers",
-              "Chatbot answers",
-              "Portal support copy",
-              "Accessible instructions",
-              "Service-level explanations",
-              "Troubleshooting"
-            ]
-          },
-          {
-            "area": "Service recovery",
-            "places": [
-              "Complaint templates",
-              "Resolution templates",
-              "Apology language",
-              "Ticket updates",
-              "Planned maintenance notices",
-              "Service notices"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-23",
-        "number": 23,
-        "title": "Operations, logistics and physical customer environments",
-        "description": "Use where customers or the public encounter the brand in service delivery.",
-        "color": "orange",
-        "items": [
-          {
-            "area": "Sites and frontline teams",
-            "places": [
-              "Fleet livery",
-              "Site signage",
-              "Warehouse signage",
-              "Branded equipment",
-              "Uniform artwork",
-              "PPE artwork",
-              "Field instructions",
-              "Contractor materials"
-            ]
-          },
-          {
-            "area": "Delivery and field service",
-            "places": [
-              "Labels",
-              "Inserts",
-              "Packing slips",
-              "Delivery notes",
-              "Returns forms",
-              "Technician leave-behinds"
-            ]
-          },
-          {
-            "area": "Retail and branches",
-            "places": [
-              "Storefronts",
-              "Point-of-sale",
-              "Service counters",
-              "Queuing screens",
-              "Printed receipts",
-              "Branch forms",
-              "Local service notices"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-24",
-        "number": 24,
-        "title": "M&A, restructuring and integration",
-        "description": "Use for transaction announcements and stakeholder communication through organisational change.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Deal and separation communications",
-            "places": [
-              "Deal rationale",
-              "Announcements",
-              "Stakeholder letters",
-              "Transaction FAQs",
-              "Divestment materials",
-              "Transition messages"
-            ]
-          },
-          {
-            "area": "Integration and continuity",
-            "places": [
-              "Employee town halls",
-              "Retention messaging",
-              "Customer assurances",
-              "Partner updates",
-              "Entity change notices",
-              "Migration communications"
-            ]
-          },
-          {
-            "area": "Brand migration",
-            "places": [
-              "Brand architecture decisions",
-              "Naming changes",
-              "Domain changes",
-              "Signage plans",
-              "Communications for switching templates",
-              "Communications for switching systems"
-            ]
-          }
-        ]
-      },
-      {
         "id": "area-25",
-        "number": 25,
+        "number": 22,
         "title": "International, regional and local adaptation",
         "description": "Use to adapt approved assets for markets, languages and cultural contexts.",
         "color": "pink",
@@ -1263,299 +1126,8 @@
         ]
       },
       {
-        "id": "area-26",
-        "number": 26,
-        "title": "Measurement, audits and reporting",
-        "description": "Use to track communication results, asset adoption and the quality of evidence.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Performance and perception",
-            "places": [
-              "Measurement plans",
-              "Brand dashboards",
-              "Media dashboards",
-              "Campaign dashboards",
-              "Employee communications dashboards",
-              "Customer communications dashboards",
-              "Sales communications dashboards",
-              "Investor communications dashboards"
-            ]
-          },
-          {
-            "area": "Reporting standards",
-            "places": [
-              "KPI definitions",
-              "Campaign naming conventions",
-              "UTM conventions",
-              "Reporting templates",
-              "Benchmark sources",
-              "Test results"
-            ]
-          },
-          {
-            "area": "Repository health",
-            "places": [
-              "Usage records",
-              "Review dates",
-              "Publishing records",
-              "Approval records",
-              "Asset audits",
-              "Replacement logs",
-              "Market adoption scorecards"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-27",
-        "number": 27,
-        "title": "Procurement, finance and administration",
-        "description": "Use for approved supplier, finance and administrative correspondence.",
-        "color": "blue",
-        "items": [
-          {
-            "area": "Supplier and procurement materials",
-            "places": [
-              "RFx templates",
-              "Evaluation templates",
-              "Tender packs",
-              "Supplier onboarding copy",
-              "Supplier portal copy",
-              "Order forms",
-              "Vendor correspondence"
-            ]
-          },
-          {
-            "area": "Finance and administration",
-            "places": [
-              "Invoice templates",
-              "Remittance templates",
-              "Payment reminders",
-              "Budgeting guidance",
-              "Expense guidance",
-              "Treasury packs",
-              "Administrative forms"
-            ]
-          },
-          {
-            "area": "Audit, tax and insurance",
-            "places": [
-              "Auditor packs",
-              "Internal control communications",
-              "Tax strategy materials",
-              "Insurer submissions",
-              "Renewal correspondence"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-28",
-        "number": 28,
-        "title": "Crisis, security and sensitive communications",
-        "description": "Use to prepare and respond when incidents need coordinated messaging.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Preparedness",
-            "places": [
-              "Crisis playbook",
-              "Roles",
-              "Contact trees",
-              "Holding statements",
-              "Risk scenarios",
-              "Escalation paths",
-              "Spokesperson protocols"
-            ]
-          },
-          {
-            "area": "Incident response",
-            "places": [
-              "Security incident templates",
-              "Service outage templates",
-              "Safety event templates",
-              "Regulatory breach templates",
-              "Employee statement templates",
-              "Public statement templates"
-            ]
-          },
-          {
-            "area": "Continuity and aftermath",
-            "places": [
-              "Customer updates",
-              "Supplier updates",
-              "Remediation communications",
-              "Post-incident summaries",
-              "Business continuity messaging"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-29",
-        "number": 29,
-        "title": "Awards, rankings and reputation evidence",
-        "description": "Use to submit qualifications, maintain verified profiles and substantiate claims.",
-        "color": "green",
-        "items": [
-          {
-            "area": "Awards and recognition",
-            "places": [
-              "Award entries",
-              "Nomination packs",
-              "Approved announcements",
-              "Rankings submissions",
-              "Winner case summaries"
-            ]
-          },
-          {
-            "area": "Profiles and credentials",
-            "places": [
-              "Certification records",
-              "Analyst briefing packs",
-              "Accreditation profiles",
-              "Review platform profiles",
-              "Response guidance"
-            ]
-          },
-          {
-            "area": "Evidence records",
-            "places": [
-              "Verified metrics",
-              "Audit references",
-              "Claim limits",
-              "Permissions",
-              "Links to approved testimonials",
-              "Links to approved quotes",
-              "Links to approved case studies"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "area-30",
-        "number": 30,
-        "title": "Sports sponsorship and partnership activation",
-        "description": "Use to plan and deliver sports partnerships across the event, its media and fan channels.",
-        "color": "lav",
-        "items": [
-          {
-            "area": "Rights, marks and designations",
-            "places": [
-              "Contracted titles",
-              "Naming rights",
-              "Presenting rights",
-              "Category exclusivity",
-              "Logos",
-              "Lockups",
-              "Guidelines",
-              "Approvals",
-              "Licensed merchandise artwork"
-            ]
-          },
-          {
-            "area": "Venue, kit and event visibility",
-            "places": [
-              "LED signage",
-              "Static signage",
-              "Big-screen graphics",
-              "Interview backdrops",
-              "Race or pitch branding",
-              "Team kit placements",
-              "Equipment placements"
-            ]
-          },
-          {
-            "area": "Broadcast, footage and talent",
-            "places": [
-              "Broadcast graphics",
-              "Ad slots",
-              "Approved highlights",
-              "Approved archive footage",
-              "Shoot briefs",
-              "Athlete appearances",
-              "Team appearances",
-              "Talent releases"
-            ]
-          },
-          {
-            "area": "Rights-holder digital and fan data",
-            "places": [
-              "Partner site placements",
-              "Partner app placements",
-              "Sponsored posts",
-              "Sponsored features",
-              "Newsletters",
-              "Distribution commitments",
-              "Promotion copy",
-              "Agreed opt-in journeys"
-            ]
-          },
-          {
-            "area": "Fan activation and grassroots",
-            "places": [
-              "Fan-zone activations",
-              "Spectator activations",
-              "Competitions",
-              "Sampling",
-              "Watch-party kits",
-              "Community clinics",
-              "Participation programme materials"
-            ]
-          },
-          {
-            "area": "Sponsor campaign and promotion",
-            "places": [
-              "Partnership launch kit",
-              "Sponsor-channel creative",
-              "Fixture-led content calendar",
-              "PR materials",
-              "Partner toolkits",
-              "Paid media variants"
-            ]
-          },
-          {
-            "area": "Ticketing and hospitality",
-            "places": [
-              "Ticket allocations",
-              "Suite allocations",
-              "Invitation packs",
-              "Access communications",
-              "Guest communications",
-              "Hosted agendas",
-              "Fulfilment records"
-            ]
-          },
-          {
-            "area": "Technology and storytelling",
-            "places": [
-              "Product or technology showcase assets",
-              "Approved competition or performance data",
-              "Branded statistics",
-              "Co-produced content",
-              "Case studies"
-            ]
-          },
-          {
-            "area": "Delivery and evidence",
-            "places": [
-              "Rights register",
-              "Activation calendar",
-              "Asset specs",
-              "Submissions",
-              "Placement proofs",
-              "Fulfilment tracker",
-              "Exposure reports",
-              "Engagement reports",
-              "Outcome reports"
-            ]
-          }
-        ]
-      },
-      {
         "id": "area-31",
-        "number": 31,
+        "number": 23,
         "title": "Digital marketing and advertising specifications",
         "description": "Choose a platform and ad format to include its production and upload specs in your plan.",
         "color": "pink",
@@ -1863,6 +1435,437 @@
             }
           }
         ]
+      },
+      {
+        "id": "area-13",
+        "number": 24,
+        "title": "Sales and business development",
+        "description": "Use to explain the offer, substantiate claims and win business.",
+        "color": "orange",
+        "items": [
+          {
+            "area": "Sales and account enablement",
+            "places": [
+              "Sales story",
+              "Discovery scripts",
+              "Sector decks",
+              "Account decks",
+              "Battlecards",
+              "Outreach sequences",
+              "Account planning packs",
+              "Training packs"
+            ]
+          },
+          {
+            "area": "Bids and proposals",
+            "places": [
+              "Credentials",
+              "Proposal masters",
+              "Executive summaries",
+              "RFP answer banks",
+              "RFI answer banks",
+              "Scope templates",
+              "Bid presentations"
+            ]
+          },
+          {
+            "area": "Commercial collateral and demos",
+            "places": [
+              "Capability sheets",
+              "Brochures",
+              "Case studies",
+              "Testimonials",
+              "Pricing decks",
+              "Demo scripts",
+              "Walkthrough materials"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-14",
+        "number": 25,
+        "title": "Product, service design and documentation",
+        "description": "Use for the language customers see when selecting and using an offer.",
+        "color": "orange",
+        "items": [
+          {
+            "area": "Naming and descriptions",
+            "places": [
+              "Product names",
+              "Service names",
+              "Tier names",
+              "Catalogue descriptions",
+              "App store assets",
+              "Software marketplace assets",
+              "Release notes",
+              "Roadmap updates"
+            ]
+          },
+          {
+            "area": "Product and portal experience",
+            "places": [
+              "Interface copy",
+              "Tooltips",
+              "Onboarding flows",
+              "Account notifications",
+              "Empty states",
+              "Product training",
+              "User community materials"
+            ]
+          },
+          {
+            "area": "Service design and documentation",
+            "places": [
+              "Journey maps",
+              "Handover guides",
+              "Packaging copy",
+              "Packaging inserts",
+              "Technical manuals",
+              "API documentation",
+              "Service descriptions"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-15",
+        "number": 26,
+        "title": "Customer communications and lifecycle",
+        "description": "Use for planned and automated communications across the customer relationship.",
+        "color": "orange",
+        "items": [
+          {
+            "area": "Lifecycle and relationships",
+            "places": [
+              "Welcome packs",
+              "Adoption packs",
+              "Renewal packs",
+              "Upsell packs",
+              "Win-back packs",
+              "Newsletters",
+              "Account review decks",
+              "Customer success plans"
+            ]
+          },
+          {
+            "area": "Transactional communications",
+            "places": [
+              "Confirmations",
+              "Payment receipts",
+              "Appointment updates",
+              "Delivery updates",
+              "Password reset messages",
+              "Account notifications"
+            ]
+          },
+          {
+            "area": "Loyalty and feedback",
+            "places": [
+              "Referral packs",
+              "Ambassador packs",
+              "Advisory board communications",
+              "Review requests",
+              "Satisfaction surveys"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-22",
+        "number": 27,
+        "title": "Customer service and support",
+        "description": "Use for assisted and self-service communication, enquiries and complaints.",
+        "color": "orange",
+        "items": [
+          {
+            "area": "Assisted service",
+            "places": [
+              "Contact centre scripts",
+              "IVR messages",
+              "On-hold messages",
+              "Desk scripts",
+              "Email macros",
+              "Chat macros",
+              "Escalation guides",
+              "Training"
+            ]
+          },
+          {
+            "area": "Self-service",
+            "places": [
+              "Help centre answers",
+              "Chatbot answers",
+              "Portal support copy",
+              "Accessible instructions",
+              "Service-level explanations",
+              "Troubleshooting"
+            ]
+          },
+          {
+            "area": "Service recovery",
+            "places": [
+              "Complaint templates",
+              "Resolution templates",
+              "Apology language",
+              "Ticket updates",
+              "Planned maintenance notices",
+              "Service notices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-23",
+        "number": 28,
+        "title": "Operations, logistics and physical customer environments",
+        "description": "Use where customers or the public encounter the brand in service delivery.",
+        "color": "orange",
+        "items": [
+          {
+            "area": "Sites and frontline teams",
+            "places": [
+              "Fleet livery",
+              "Site signage",
+              "Warehouse signage",
+              "Branded equipment",
+              "Uniform artwork",
+              "PPE artwork",
+              "Field instructions",
+              "Contractor materials"
+            ]
+          },
+          {
+            "area": "Delivery and field service",
+            "places": [
+              "Labels",
+              "Inserts",
+              "Packing slips",
+              "Delivery notes",
+              "Returns forms",
+              "Technician leave-behinds"
+            ]
+          },
+          {
+            "area": "Retail and branches",
+            "places": [
+              "Storefronts",
+              "Point-of-sale",
+              "Service counters",
+              "Queuing screens",
+              "Printed receipts",
+              "Branch forms",
+              "Local service notices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-16",
+        "number": 29,
+        "title": "Events, conferences and corporate hospitality",
+        "description": "Use for owned and third-party events, from promotion through follow-up.",
+        "color": "lav",
+        "items": [
+          {
+            "area": "Event planning and promotion",
+            "places": [
+              "Event briefs",
+              "Invitations",
+              "Registration copy",
+              "Session listings",
+              "Signage",
+              "Delegate packs",
+              "Sponsor placements",
+              "Lead capture assets"
+            ]
+          },
+          {
+            "area": "Event delivery",
+            "places": [
+              "Stand artwork",
+              "Speaker briefs",
+              "Presentation materials",
+              "Moderator materials",
+              "Demo assets",
+              "Livestream graphics",
+              "Captions",
+              "Webinar recordings"
+            ]
+          },
+          {
+            "area": "Hospitality and follow-up",
+            "places": [
+              "Guest communications",
+              "Menus",
+              "Table cards",
+              "Event surveys",
+              "Thank-you emails",
+              "Follow-up assets"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-18",
+        "number": 30,
+        "title": "Partners, alliances and third parties",
+        "description": "Use to equip organisations that communicate or sell on the company’s behalf.",
+        "color": "lav",
+        "items": [
+          {
+            "area": "Joint marketing",
+            "places": [
+              "Co-branded campaign packs",
+              "Co-branded announcement packs",
+              "Partner webinar assets",
+              "Co-branding instructions",
+              "Approved partner descriptions"
+            ]
+          },
+          {
+            "area": "Channel partner enablement",
+            "places": [
+              "Reseller decks",
+              "Distributor kits",
+              "Referral material",
+              "Franchise manuals",
+              "Partner portal copy",
+              "Training"
+            ]
+          },
+          {
+            "area": "Third-party handovers",
+            "places": [
+              "Agency briefs",
+              "Approved asset links",
+              "Access contacts",
+              "Consultant handover packs",
+              "Adviser handover packs",
+              "Industry association handover packs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "area-30",
+        "number": 31,
+        "title": "Sports sponsorship and partnership activation",
+        "description": "Use to plan and deliver sports partnerships across the event, its media and fan channels.",
+        "color": "lav",
+        "items": [
+          {
+            "area": "Rights, marks and designations",
+            "places": [
+              "Contracted titles",
+              "Naming rights",
+              "Presenting rights",
+              "Category exclusivity",
+              "Logos",
+              "Lockups",
+              "Guidelines",
+              "Approvals",
+              "Licensed merchandise artwork"
+            ]
+          },
+          {
+            "area": "Venue, kit and event visibility",
+            "places": [
+              "LED signage",
+              "Static signage",
+              "Big-screen graphics",
+              "Interview backdrops",
+              "Race or pitch branding",
+              "Team kit placements",
+              "Equipment placements"
+            ]
+          },
+          {
+            "area": "Broadcast, footage and talent",
+            "places": [
+              "Broadcast graphics",
+              "Ad slots",
+              "Approved highlights",
+              "Approved archive footage",
+              "Shoot briefs",
+              "Athlete appearances",
+              "Team appearances",
+              "Talent releases"
+            ]
+          },
+          {
+            "area": "Rights-holder digital and fan data",
+            "places": [
+              "Partner site placements",
+              "Partner app placements",
+              "Sponsored posts",
+              "Sponsored features",
+              "Newsletters",
+              "Distribution commitments",
+              "Promotion copy",
+              "Agreed opt-in journeys"
+            ]
+          },
+          {
+            "area": "Fan activation and grassroots",
+            "places": [
+              "Fan-zone activations",
+              "Spectator activations",
+              "Competitions",
+              "Sampling",
+              "Watch-party kits",
+              "Community clinics",
+              "Participation programme materials"
+            ]
+          },
+          {
+            "area": "Sponsor campaign and promotion",
+            "places": [
+              "Partnership launch kit",
+              "Sponsor-channel creative",
+              "Fixture-led content calendar",
+              "PR materials",
+              "Partner toolkits",
+              "Paid media variants"
+            ]
+          },
+          {
+            "area": "Ticketing and hospitality",
+            "places": [
+              "Ticket allocations",
+              "Suite allocations",
+              "Invitation packs",
+              "Access communications",
+              "Guest communications",
+              "Hosted agendas",
+              "Fulfilment records"
+            ]
+          },
+          {
+            "area": "Technology and storytelling",
+            "places": [
+              "Product or technology showcase assets",
+              "Approved competition or performance data",
+              "Branded statistics",
+              "Co-produced content",
+              "Case studies"
+            ]
+          },
+          {
+            "area": "Delivery and evidence",
+            "places": [
+              "Rights register",
+              "Activation calendar",
+              "Asset specs",
+              "Submissions",
+              "Placement proofs",
+              "Fulfilment tracker",
+              "Exposure reports",
+              "Engagement reports",
+              "Outcome reports"
+            ]
+          }
+        ]
       }
     ];
     const cardsEl=document.getElementById('cards'), billGrid=document.getElementById('billGrid'), dropEmpty=document.getElementById('dropEmpty'), billCount=document.getElementById('billCount'), billShell=document.getElementById('billShell'), confirmBtn=document.getElementById('confirm'), summaryList=document.getElementById('summaryList'), summaryMeta=document.getElementById('summaryMeta'), searchInput=document.getElementById('librarySearch'), noResults=document.getElementById('noResults');
@@ -1873,8 +1876,29 @@
     function optionList(values){return values.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');}
     function currentArea(section, areaValue){return section.items.find(item=>item.area===areaValue)||section.items[0];}
 
+    const categoryGroups=[
+      {color:"green",label:"Strategy & reputation"},
+      {color:"blue",label:"People & operations"},
+      {color:"pink",label:"Marketing & content"},
+      {color:"orange",label:"Sales & customer experience"},
+      {color:"lav",label:"Events & partnerships"}
+    ];
+
+    function renderCard(section){
+      const isDigital=Boolean(section.items[0]?.specs);
+      return `<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Category ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="field"><label>${isDigital?"Platform":"Asset group"}</label><select class="area-select" aria-label="Select ${isDigital?"platform":"asset group"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${isDigital?"Ad format":"Asset"}</label><select class="place-select" aria-label="Select ${isDigital?"ad format":"asset"} for ${escapeHTML(section.title)}"></select></div><button class="add-group" type="button"></button></div></article>`;
+    }
+
     function renderCards(){
-      cardsEl.innerHTML=inventory.map(section=>`<article class="card" draggable="true" data-id="${escapeHTML(section.id)}" data-color="${escapeHTML(section.color)}"><div class="icon">${iconNumber(section.number)}</div><div><div class="dept">Category ${section.number}</div><h3>${escapeHTML(section.title)}</h3><p>${escapeHTML(section.description)}</p><div class="field"><label>${section.number===31?"Platform":"Asset group"}</label><select class="area-select" aria-label="Select ${section.number===31?"platform":"asset group"} for ${escapeHTML(section.title)}">${optionList(section.items.map(item=>item.area))}</select></div><div class="field"><label>${section.number===31?"Ad format":"Asset"}</label><select class="place-select" aria-label="Select ${section.number===31?"ad format":"asset"} for ${escapeHTML(section.title)}"></select></div><button class="add-group" type="button"></button></div></article>`).join('');
+      document.getElementById('categoryKey').innerHTML=categoryGroups.map(({color,label})=>{
+        const group=inventory.filter(section=>section.color===color);
+        const range=`${iconNumber(group[0].number)}–${iconNumber(group.at(-1).number)}`;
+        return `<li><span style="--swatch:var(--${color})" aria-hidden="true"></span>${escapeHTML(label)} (${range})</li>`;
+      }).join('');
+      cardsEl.innerHTML=categoryGroups.map(({color,label})=>{
+        const sections=inventory.filter(section=>section.color===color);
+        return `<section class="card-group" data-color="${color}" style="--group-color:var(--${color})" aria-labelledby="category-group-${color}"><h3 class="card-group-title" id="category-group-${color}">${escapeHTML(label)}</h3>${sections.map(renderCard).join('')}</section>`;
+      }).join('');
     }
 
     function updateCardSelections(card){
@@ -1898,7 +1922,7 @@
     }
 
     renderCards();
-    const cards=[...document.querySelectorAll('.card')], cardMap=new Map(cards.map(card=>[card.dataset.id,card]));
+    const cards=[...document.querySelectorAll('.card')], groupPanels=[...document.querySelectorAll('.card-group')], cardMap=new Map(cards.map(card=>[card.dataset.id,card]));
     cards.forEach(card=>{
       const controls=[...card.querySelectorAll('select')];
       controls.forEach(control=>{
@@ -2126,13 +2150,15 @@
     document.getElementById('downloadList').addEventListener('click',downloadConfirmedPDF);
 
     function applySearch(){
-      const query=searchInput.value.trim().toLowerCase();let visible=0;
+      const query=searchInput.value.trim().toLowerCase(), visibleGroups=new Set();
       cards.forEach(card=>{
         const section=itemMap.get(card.dataset.id);
-        const haystack=[section.number,section.title,section.description,...section.items.flatMap(item=>[item.area,...item.places,...Object.values(item.specs??{})])].join(' ').toLowerCase();
-        const show=!query||haystack.includes(query);card.classList.toggle('is-hidden',!show);if(show)visible++;
+        const groupLabel=categoryGroups.find(group=>group.color===section.color).label;
+        const haystack=[`Category ${section.number}`,groupLabel,section.title,section.description,...section.items.flatMap(item=>[item.area,...item.places,...Object.values(item.specs??{})])].join(' ').toLowerCase();
+        const show=!query||haystack.includes(query);card.classList.toggle('is-hidden',!show);if(show)visibleGroups.add(section.color);
       });
-      noResults.classList.toggle('show',visible===0);
+      groupPanels.forEach(group=>group.classList.toggle('is-hidden',!visibleGroups.has(group.dataset.color)));
+      noResults.classList.toggle('show',visibleGroups.size===0);
     }
     searchInput.addEventListener('input',applySearch);
     updateCount();
